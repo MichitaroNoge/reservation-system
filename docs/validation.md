@@ -1,6 +1,6 @@
 # 開発時の検証環境
 
-更新日: 2026-11-15。変更範囲に応じて検証を選ぶ運用を採用。既存のNext.js 15・TypeScript・ESLint 9・Node.js test runner・tsx・PGlite・Firebase CLIを維持し、共通UIの確認にStorybook 10.6.7／Viteを追加した。
+更新日: 2026-11-25。変更範囲に応じて検証を選ぶ運用を採用。既存のNext.js 15・TypeScript・ESLint 9・Node.js test runner・tsx・PGlite・Firebase CLIを維持し、共通UIの確認にStorybook 10.6.7／Viteを追加した。
 
 ## 最初の準備と標準手順
 
@@ -79,11 +79,14 @@ npm run test:auth
 
 | 症状 | 対応 |
 | --- | --- |
+| `globals.css`で`Can't resolve '@fontsource-variable/noto-sans-jp'`などが出る | ソース更新後の`node_modules`がlockfileと一致するか確認する。不足や旧版があれば、このプロジェクトの開発サーバーを停止し、`npm ci`で既存のlockfileどおりに同期してから再起動する。2026-11-25にはフォント未導入とNext.js・Zod・resolverの旧版を確認し、CSSコンパイルで再現した。CSS全文がエラーに表示されても、CSSの構文不良とは限らない。フォントのimport削除やCSSの無関係な書き換えで回避しない |
 | 型チェックでルート型がない | `typecheck`を使用する。直接の`tsc`だけでは初回のNext.js型生成を行わない |
 | Lintが警告で失敗 | 警告も修正する。上限やルールを緩めて成功扱いにしない |
 | DBテストのメモリー不足 | `test:db`の直列実行を使用する。全ファイルを無制限に並列実行しない |
 | エミュレーターのポート競合 | 9099・4400・4500番ポートを確認する。既存サービスを勝手に停止せず、競合を解消して再実行する |
 | サンドボックスでローカルポートがタイムアウト／EACCES | 製品コードを変えず、ローカル接続を許可された環境で同じコマンドを再実行する |
 | 実PostgreSQLのテストがskip | PGliteの範囲を確認する。実DBの初期化を自動で実行して埋め合わせない |
+
+2026-11-25の依存復旧では、既存の`package-lock.json`に従って`npm ci --no-audit --no-fund`を実行し、開発サーバーを再起動した。CSSコンパイル（フォント定義124件・警告0）、型チェック、Lint、関連テスト11件、`npm run build:check`（58ページ生成）が成功。1280px／390pxの顧客画面で共通フォント・配色・横はみ出しなしを確認した。package.json・lockfile・CSS・業務ロジックは変更せず、DB／認証の全体テストは対象外とした。
 
 実行結果・調査記録は[70. 自律開発の検証環境整備](70-autonomous-validation-2026-11-03.md)を参照。

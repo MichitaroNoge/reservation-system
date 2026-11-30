@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import { LoaderCircle, X } from "lucide-react";
 import { AdminActionGate } from "@/lib/admin-interactions";
 import { Button } from "./button";
+import { FieldRequirement } from "./field-requirement";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
 
 type Confirmation = {
@@ -13,6 +14,7 @@ type Confirmation = {
   confirmLabel: string;
   destructive?: boolean;
   acknowledgement?: string;
+  returnFocus?: HTMLElement | null;
   onConfirm: () => void | boolean | Promise<void | boolean>;
 };
 type InteractionContext = {
@@ -28,10 +30,12 @@ export function AdminInteractionProvider({ children }: { children: ReactNode }) 
   const [error, setError] = useState("");
   const [checked, setChecked] = useState(false);
   const pending = useRef<((result: boolean) => void) | null>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const gate = useRef(new AdminActionGate());
   const forms = useRef(new Map<string, { dirty: boolean; busy: boolean }>());
   const confirm = useCallback((options: Confirmation) => {
     if (pending.current) return Promise.resolve(false);
+    returnFocus.current = options.returnFocus ?? null;
     setError(""); setChecked(false); setConfirmation(options);
     return new Promise<boolean>(resolve => { pending.current = resolve; });
   }, []);
@@ -68,10 +72,10 @@ export function AdminInteractionProvider({ children }: { children: ReactNode }) 
   }, []);
   return <Context.Provider value={{ confirm, leave, register }}>{children}
     <Dialog open={!!confirmation} onOpenChange={open => { if (!open) close(); }}>
-      <DialogContent className="max-w-lg" onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}>
+      <DialogContent className="max-w-lg" onCloseAutoFocus={event => { if (returnFocus.current?.isConnected) { event.preventDefault(); returnFocus.current.focus(); } }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}>
         <header className="border-b border-border px-5 py-4"><DialogTitle>{confirmation?.title}</DialogTitle></header>
         <div className="space-y-4 p-5"><DialogDescription asChild><div>{confirmation?.description}</div></DialogDescription>{confirmation?.details}
-          {confirmation?.acknowledgement && <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" disabled={busy} checked={checked} onChange={event => setChecked(event.target.checked)} />{confirmation.acknowledgement}</label>}
+          {confirmation?.acknowledgement && <label className="flex items-start gap-3 text-sm"><input type="checkbox" aria-required="true" className="mt-1 size-4 shrink-0 accent-primary" disabled={busy} checked={checked} onChange={event => setChecked(event.target.checked)} /><span>{confirmation.acknowledgement}<FieldRequirement required /></span></label>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>
         <AdminActions><Button type="button" variant="outline" disabled={busy} onClick={close}>戻る</Button><Button type="button" variant={confirmation?.destructive ? "destructive" : "default"} disabled={busy || (!!confirmation?.acknowledgement && !checked)} onClick={() => void execute()}>{busy && <LoaderCircle className="size-4 animate-spin" />}{busy ? "処理中…" : confirmation?.confirmLabel}</Button></AdminActions>

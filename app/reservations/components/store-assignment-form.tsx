@@ -6,6 +6,7 @@ import { LoaderCircle } from "lucide-react";
 import { AdminActions, useAdminDraft, useAdminInteractions } from "@/components/ui/admin-interactions";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { FieldRequirement } from "@/components/ui/field-requirement";
 import { Input } from "@/components/ui/input";
 import { reservationAssignments } from "@/lib/domain";
 import { storeAssignmentFormSchema, storeAssignmentRows } from "@/lib/store-assignment-form";
@@ -56,6 +57,7 @@ export function StoreAssignmentForm({ reservation, stores, disabled = false, all
   });
   return <><form aria-label="店舗別の割当人数" onSubmit={submit} noValidate>
     <div className="grid gap-4 p-5">
+      <p className="text-sm font-medium">店舗別の割当人数<FieldRequirement required={!allowUnassigned} /></p>
       <p className="text-sm text-muted-foreground">割り当てる店舗の人数を入力してください。利用しない店舗は0名のままにします。</p>
       {!fields.length && <p role="status" className="text-sm text-warning">有効な店舗がありません。マスタ・設定で店舗を登録してください。</p>}
       {fields.map((field, index) => <div key={field.id}>

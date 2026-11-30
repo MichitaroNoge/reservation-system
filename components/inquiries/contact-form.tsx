@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CustomerPageActions } from "@/components/ui/customer-page-layout";
 import { useCustomerSession } from "@/app/reservations/hooks/use-customer-session";
+import { loadCustomerAccount } from "@/app/reservations/hooks/use-customer-account";
 import { ApiRequestError, requestJson } from "@/app/reservations/api-client";
 import { inquiryFormSchema, generalInquiryCategories, reservationInquiryCategories, type InquiryFormInput } from "@/lib/inquiries/types";
 import { ContactShell } from "./shared";
@@ -58,8 +59,8 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
     void (async () => {
       try {
         if (number && !user) throw new Error("この予約について問い合わせるにはログインしてください。予約に紐づけない一般問い合わせは、未ログインでも送信できます。");
-        const token = user ? await user.getIdToken() : undefined;
-        const data = number ? await requestJson<{ name: string; email: string }>(`/api/reservations/${encodeURIComponent(number)}/inquiries`, { authToken: token }) : user ? (await requestJson<{ account: { name: string; contact: string } | null }>("/api/accounts/me", { authToken: token })).account : null;
+        if (user && !user.emailVerified) throw new Error("メールアドレスの確認を完了してください。");
+        const data = number ? await requestJson<{ name: string; email: string }>(`/api/reservations/${encodeURIComponent(number)}/inquiries`, { authToken: await user!.getIdToken() }) : user ? (await loadCustomerAccount(user, prepareVersion > 0))?.account : null;
         if (cancelled) return;
         const profile = data ?? (user ? { name: user.displayName ?? "", email: user.email ?? "" } : null);
         if (profile) { if (!getFieldState("name").isDirty) setValue("name", profile.name ?? user?.displayName ?? ""); if (!getFieldState("email").isDirty) setValue("email", ("email" in profile ? profile.email : profile.contact) ?? user?.email ?? ""); }
@@ -124,32 +125,32 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       </div>}
       <div className="grid gap-5 sm:grid-cols-2">{(["name", "email"] as const).map((name) =>
         <div key={name}>
-          <Label htmlFor={name}>{name === "name" ? "氏名" : "メールアドレス"} <span className="text-xs text-muted-foreground">必須</span>
+          <Label htmlFor={name} required>{name === "name" ? "氏名" : "メールアドレス"}
           </Label>
-          <Input {...register(name)} id={name} type={name === "email" ? "email" : "text"} autoComplete={name} maxLength={name === "name" ? 100 : 255} className="mt-2" readOnly={locked} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />{fieldError(name)}</div>)}</div>
+          <Input aria-required={true} {...register(name)} id={name} type={name === "email" ? "email" : "text"} autoComplete={name} maxLength={name === "name" ? 100 : 255} className="mt-2" readOnly={locked} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />{fieldError(name)}</div>)}</div>
       <div>
-        <Label htmlFor="category">問い合わせ種別 <span className="text-xs text-muted-foreground">必須</span>
+        <Label htmlFor="category" required>問い合わせ種別
         </Label>
-        <Select {...register("category")} id="category" className="mt-2" disabled={!!reservation || locked}>{Object.entries(categories).map(([key, label]) =>
+        <Select aria-required={true} {...register("category")} id="category" className="mt-2" disabled={!!reservation || locked}>{Object.entries(categories).map(([key, label]) =>
           <option key={key} value={key}>{label}</option>)}</Select>{fieldError("category")}</div>
       {availability ? <fieldset className="space-y-4">
         <legend className="text-sm font-medium">ご希望の食事日時・人数</legend>
         <p className="text-xs text-muted-foreground">日時は日本時間で入力してください。</p>
         <div className="grid min-w-0 gap-4 sm:grid-cols-3">
-          <div className="min-w-0"><Label htmlFor="meal-date">食事日 <span className="text-xs text-muted-foreground">必須</span></Label>
-            <Input {...register("mealDate", { onBlur: () => { void trigger("mealDate"); } })} id="meal-date" type="date" min={minimumMealDate} onFocus={() => setMinimumMealDate(inquiryToday())} required className="mt-2 min-w-0" readOnly={locked} aria-invalid={!!errors.mealDate} aria-describedby={errors.mealDate ? "mealDate-error" : undefined} />{fieldError("mealDate")}</div>
-          <div className="min-w-0"><Label htmlFor="meal-start-time">食事開始時間 <span className="text-xs text-muted-foreground">必須</span></Label>
-            <Input {...register("mealStartTime")} id="meal-start-time" type="time" step="60" required className="mt-2 min-w-0" readOnly={locked} aria-invalid={!!errors.mealStartTime} aria-describedby={errors.mealStartTime ? "mealStartTime-error" : undefined} />{fieldError("mealStartTime")}</div>
-          <div className="min-w-0"><Label htmlFor="inquiry-people">人数 <span className="text-xs text-muted-foreground">必須</span></Label>
-            <Input {...register("people")} id="inquiry-people" type="number" inputMode="numeric" min="1" max={MAX_INQUIRY_PEOPLE} step="1" required className="mt-2" readOnly={locked} aria-invalid={!!errors.people} aria-describedby={errors.people ? "people-error" : undefined} />{fieldError("people")}</div>
+          <div className="min-w-0"><Label htmlFor="meal-date" required>食事日 </Label>
+            <Input aria-required={true} {...register("mealDate", { onBlur: () => { void trigger("mealDate"); } })} id="meal-date" type="date" min={minimumMealDate} onFocus={() => setMinimumMealDate(inquiryToday())} required className="mt-2 min-w-0" readOnly={locked} aria-invalid={!!errors.mealDate} aria-describedby={errors.mealDate ? "mealDate-error" : undefined} />{fieldError("mealDate")}</div>
+          <div className="min-w-0"><Label htmlFor="meal-start-time" required>食事開始時間 </Label>
+            <Input aria-required={true} {...register("mealStartTime")} id="meal-start-time" type="time" step="60" required className="mt-2 min-w-0" readOnly={locked} aria-invalid={!!errors.mealStartTime} aria-describedby={errors.mealStartTime ? "mealStartTime-error" : undefined} />{fieldError("mealStartTime")}</div>
+          <div className="min-w-0"><Label htmlFor="inquiry-people" required>人数 </Label>
+            <Input aria-required={true} {...register("people")} id="inquiry-people" type="number" inputMode="numeric" min="1" max={MAX_INQUIRY_PEOPLE} step="1" required className="mt-2" readOnly={locked} aria-invalid={!!errors.people} aria-describedby={errors.people ? "people-error" : undefined} />{fieldError("people")}</div>
         </div>
       </fieldset> : <div>
-        <Label htmlFor="subject">件名 <span className="text-xs text-muted-foreground">必須</span></Label>
-        <Input {...register("subject")} id="subject" className="mt-2" maxLength={200} readOnly={locked} aria-invalid={!!errors.subject} aria-describedby={errors.subject ? "subject-error" : undefined} />{fieldError("subject")}
+        <Label htmlFor="subject" required>件名 </Label>
+        <Input aria-required={true} {...register("subject")} id="subject" className="mt-2" maxLength={200} readOnly={locked} aria-invalid={!!errors.subject} aria-describedby={errors.subject ? "subject-error" : undefined} />{fieldError("subject")}
       </div>}
       <div>
-        <Label htmlFor="body">{availability ? "その他質問" : "問い合わせ内容"} <span className="text-xs text-muted-foreground">{availability ? "任意" : "必須"}</span></Label>
-        <Textarea {...register("body")} id="body" className="mt-2 min-h-48" maxLength={5000} readOnly={locked} aria-invalid={!!errors.body} aria-describedby={errors.body ? "body-error" : undefined} />{fieldError("body")}
+        <Label htmlFor="body" required={!availability}>{availability ? "その他質問" : "問い合わせ内容"} </Label>
+        <Textarea aria-required={!availability} {...register("body")} id="body" className="mt-2 min-h-48" maxLength={5000} readOnly={locked} aria-invalid={!!errors.body} aria-describedby={errors.body ? "body-error" : undefined} />{fieldError("body")}
       </div>
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>

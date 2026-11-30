@@ -45,7 +45,10 @@ export function reservationAvailability(target: AvailabilityReservation, reserva
   const overlaps = reservations.flatMap(reservation => {
     const kind = reservationOccupancyKind(reservation), span = reservationInterval(reservation, menus);
     if (!range || !kind || !span || reservation.id === target.id || span.start >= range.end || span.end <= range.start) return [];
-    return [{ id: reservation.id, customer: reservation.customer, date: reservation.date, startTime: reservation.startTime, endTime: reservation.endTime, people: seatedPeople(reservation), tcCount: reservation.tcCount ?? 0, status: reservation.status, kind, uncertain: span.uncertain, start: Math.max(range.start, span.start), end: Math.min(range.end, span.end) }];
+    return [{ id: reservation.id, customer: reservation.customer, date: reservation.date, startTime: reservation.startTime, endTime: reservation.endTime, people: seatedPeople(reservation), tcCount: reservation.tcCount ?? 0, status: reservation.status, kind,
+      ...(reservation.requestType ? { requestType: reservation.requestType } : {}),
+      ...(reservation.cancellationPreviousStatus ? { cancellationPreviousStatus: reservation.cancellationPreviousStatus } : {}),
+      uncertain: span.uncertain, start: Math.max(range.start, span.start), end: Math.min(range.end, span.end) }];
   }).sort((a,b) => a.start - b.start || a.id.localeCompare(b.id));
   const points = [...new Set(range ? [range.start, ...overlaps.flatMap(r => [r.start, r.end])].filter(t => t < range.end) : [])].sort((a,b) => a-b);
   let bookedPeak = 0, combinedPeak = 0, pendingPeak = 0, atCombinedBooked = 0, atCombinedTemporary = 0;

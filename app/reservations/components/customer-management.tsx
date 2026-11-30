@@ -106,7 +106,7 @@ export function CustomerManagement({ customers, inactiveCustomers, onSaveCustome
   };
 
   const editField = (key: "name" | "phone" | "address" | "companyBranchName" | "contactPersonName", label: string) => (
-    <FormField label={label} required={key === "name" || key === "phone"} error={validation.formState.errors[key]?.message}>
+    <FormField label={label} required={key === "name" || key === "phone" || (form.accountType === "travel_agency" && (key === "companyBranchName" || key === "contactPersonName"))} error={validation.formState.errors[key]?.message}>
       <Input type={key === "phone" ? "tel" : "text"} value={form[key] ?? ""} disabled={validation.formState.isSubmitting} onChange={event => setForm({ ...form, [key]: event.target.value })} />
     </FormField>
   );
@@ -167,7 +167,7 @@ export function CustomerManagement({ customers, inactiveCustomers, onSaveCustome
       {editingId && <AdminFormDialog title="顧客情報を編集" onClose={cancel} dirty={JSON.stringify(form) !== baseline.current} busy={validation.formState.isSubmitting} actions={<Button type="submit" form="customer-editor" disabled={validation.formState.isSubmitting}>{validation.formState.isSubmitting ? "保存中…" : "保存する"}</Button>}>
         <form id="customer-editor" onSubmit={save} noValidate className="grid gap-5">
           {editField("name", "アカウント名")}
-          <FormField label="メールアドレス"><Input value={form.contact} readOnly /><p className="mt-1 text-xs text-muted-foreground">メール変更は本人のアカウント画面から行います。</p></FormField>
+          <FormField label="メールアドレス" showRequirement={false}><Input value={form.contact} readOnly /><p className="mt-1 text-xs text-muted-foreground">メール変更は本人のアカウント画面から行います。</p></FormField>
           {editField("phone", "電話番号")}{editField("address", "住所")}
           {form.accountType === "travel_agency" && <>{editField("companyBranchName", "会社・支店名")}{editField("contactPersonName", "担当者名")}</>}
           {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}

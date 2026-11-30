@@ -8,7 +8,7 @@ export type CustomerAuthSnapshot<User> = {
 export function createCustomerAuthState<User>(observe: (state: {
   setUser: (user: User | null) => void;
   setError: (error: string) => void;
-}) => void) {
+}) => void, onUserChange?: (user: User | null) => void) {
   const initial: CustomerAuthSnapshot<User> = { user: null, loading: true, error: "" };
   let snapshot = initial;
   let started = false;
@@ -17,7 +17,10 @@ export function createCustomerAuthState<User>(observe: (state: {
     snapshot = next;
     listeners.forEach(listener => listener());
   };
-  const setUser = (user: User | null) => publish({ ...snapshot, user, loading: false });
+  const setUser = (user: User | null) => {
+    onUserChange?.(user);
+    publish({ ...snapshot, user, loading: false });
+  };
   const setError = (error: string) => publish({ ...snapshot, error });
 
   return {

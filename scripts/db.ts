@@ -7,6 +7,7 @@ import { assertLocalDatabase } from "../lib/db/environment";
 import { seedDatabase } from "../lib/db/seed";
 import * as schema from "../lib/db/schema";
 import { loadLocalEnvironment } from "./db-environment";
+import { assertLocalAccountSchema } from "./local-account-schema";
 
 async function main() {
   loadLocalEnvironment();
@@ -38,6 +39,7 @@ async function main() {
     } else if (command === "migrate") await migrate(db,{migrationsFolder:resolve("drizzle")});
     else if (command === "seed") await seedDatabase(db,process.env.DEV_SEED_FIREBASE_UID);
     else if (!["check","up"].includes(command)) throw new Error("Unknown database command.");
+    if (command === "check") await assertLocalAccountSchema(text => pool.query(text));
     console.log(`Local ${command} completed: ${result.rows[0].name} (PostgreSQL ${result.rows[0].version}).`);
   } finally { await pool.end(); }
 }

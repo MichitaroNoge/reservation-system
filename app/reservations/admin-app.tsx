@@ -1197,7 +1197,7 @@ function AdminApp() {
                 masters: "マスタ・設定",
                 customers: "顧客管理",
                 stores: "店舗管理",
-                otherSettings: "その他",
+                otherSettings: "受け入れ設定",
                 googleCalendarSettings: "Googleカレンダー連携",
                 menus: "メニュー管理",
                 emailTemplates: "メールテンプレート管理",
@@ -2282,7 +2282,7 @@ function MasterManagementPage({
   return (
     <section aria-label="マスタ・設定">
       <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("otherSettings")}><Icon name="settings" /><span><strong>その他</strong></span><Icon name="arrow" /></button>
+        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("otherSettings")}><Icon name="settings" /><span><strong>受け入れ設定</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("customers")}>
           <Icon name="users" />
           <span>

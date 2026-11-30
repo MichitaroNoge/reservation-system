@@ -229,11 +229,11 @@ function InquiryAdminDetail({ number, getAdminToken, onClose, onOpenReservation,
         </> : <>
         <form id="inquiry-reply-form" aria-label="回答を作成" onSubmit={form.handleSubmit(() => { if (!busy && pending.length === 0) setConfirm(true); })} noValidate className="space-y-4">
           <div>
-            <Label htmlFor="reply-subject">件名 <span className="text-xs text-muted-foreground">必須</span>
+            <Label htmlFor="reply-subject" required>件名
             </Label>
             <Input id="reply-subject" {...form.register("subject")} maxLength={200} className="mt-2" disabled={busy || pending.length > 0} aria-required="true" aria-invalid={!!form.formState.errors.subject} aria-describedby={form.formState.errors.subject ? "reply-subject-error" : undefined} />{form.formState.errors.subject && <p id="reply-subject-error" role="alert" className="mt-1 text-sm text-destructive">{form.formState.errors.subject.message}</p>}</div>
           <div>
-            <Label htmlFor="reply-body">回答本文 <span className="text-xs text-muted-foreground">必須</span>
+            <Label htmlFor="reply-body" required>回答本文
             </Label>
             <Textarea id="reply-body" {...replyBodyField} ref={input => { replyBodyField.ref(input); replyBodyRef.current = input; }} onFocus={() => { replyBodyPositioned.current = true; }} className="mt-2 min-h-40" maxLength={10000} disabled={busy || pending.length > 0} aria-required="true" aria-invalid={!!form.formState.errors.body} aria-describedby={form.formState.errors.body ? "reply-body-error" : undefined} />{form.formState.errors.body && <p id="reply-body-error" role="alert" className="mt-1 text-sm text-destructive">{form.formState.errors.body.message}</p>}
             <ReplyTemplatePicker getAdminToken={() => tokenRef.current()} onInsert={insertTemplate} disabled={busy || confirm || pending.length > 0} />

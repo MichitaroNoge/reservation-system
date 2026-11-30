@@ -4,6 +4,8 @@ import { CheckCircle2, Clock3, History, RefreshCw } from "lucide-react";
 import { useAdminInteractions } from "@/components/ui/admin-interactions";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { FormField } from "@/components/ui/form-field";
+import { FieldRequirement } from "@/components/ui/field-requirement";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { inquiryDate, type InquiryReply } from "@/lib/inquiries/types";
 import { isReplyDeliveryComplete, replyDeliveryPresentation } from "@/lib/inquiries/reply-delivery-presentation";
@@ -72,8 +74,8 @@ function InquiryReplyResolution({ replyId, busy, error, onResolve, restoreFocus 
       <DialogTitle>メールの送信結果を記録</DialogTitle>
       <DialogDescription className="mt-2">Resendの送信履歴を確認してください。この操作ではメールを再送しません。保存した回答は回答履歴に残ります。</DialogDescription>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-      <label className="mt-4 grid gap-2 text-sm">確認した結果<Select value={outcome} disabled={busy} onChange={event => { setOutcome(event.target.value as "sent" | "not_sent"); setChecked(false); }}><option value="not_sent">メール送信を終了し、履歴での回答を継続する</option><option value="sent">Resendで送信済みであることを確認した</option></Select></label>
-      <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 size-4" checked={checked} disabled={busy} onChange={event => setChecked(event.target.checked)} />送信履歴を確認しました。メールを再送せず、この結果を記録します。</label>
+      <div className="mt-4"><FormField label="確認した結果" required><Select value={outcome} disabled={busy} onChange={event => { setOutcome(event.target.value as "sent" | "not_sent"); setChecked(false); }}><option value="not_sent">メール送信を終了し、履歴での回答を継続する</option><option value="sent">Resendで送信済みであることを確認した</option></Select></FormField></div>
+      <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" aria-required="true" className="mt-1 size-4" checked={checked} disabled={busy} onChange={event => setChecked(event.target.checked)} /><span>送信履歴を確認しました。メールを再送せず、この結果を記録します。<FieldRequirement required /></span></label>
       <div className="mt-5 flex flex-wrap justify-end gap-3"><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>戻る</Button><Button type="button" disabled={busy || !checked} onClick={async () => {
         if (busy || submitting.current) return;
         submitting.current = true;

@@ -12,6 +12,7 @@ import { DrizzleReservationRepository } from "../../lib/repositories/drizzle-res
 import { FirebaseSqlConnectReservationRepository } from "../../lib/repositories/firebase-sql-connect-repository";
 import { saveAuthenticatedAccountProfile } from "../../lib/services/account-profile-service";
 import { normalizeLoginEmail } from "../../lib/login-email";
+import { assertLocalAccountSchema } from "../../scripts/local-account-schema";
 import * as s from "../../lib/db/schema";
 
 let fixture: Awaited<ReturnType<typeof createCalendarFixture>>;
@@ -209,6 +210,8 @@ test("migration preflight identifies duplicate IDs and safely stops without chan
   const migration = readFileSync("drizzle/0021_account_login_email.sql", "utf8");
   try {
     await local.exec("CREATE TABLE account (id text, firebase_uid text, email text, active boolean); INSERT INTO account VALUES ('a', 'uid-a', ' Test@example.test ', true), ('b', 'uid-b', 'test@example.test', true);");
+    const checkSchema = () => assertLocalAccountSchema(text => local.query<{ ready?: boolean }>(text));
+    await assert.rejects(checkSchema(), /normalize_login_email/, "startup must reject the older schema before customers attempt registration");
     const duplicates = await local.query<{ login_email: string; accounts: { id: string }[] }>(readFileSync("scripts/sql/check-login-email-duplicates.sql", "utf8"));
     assert.deepEqual(duplicates.rows[0].accounts.map(a => a.id), ["a", "b"]);
     await assert.rejects(local.exec("BEGIN;" + migration + "COMMIT;"), /duplicates exist/);
@@ -218,6 +221,11 @@ test("migration preflight identifies duplicate IDs and safely stops without chan
     // Explicit test fixture correction only, never part of the migration.
     await local.exec("UPDATE account SET active=false WHERE id='b'");
     await local.exec("BEGIN;" + migration + "COMMIT;");
+    await assert.rejects(checkSchema(), /reservation_application_history/, "the second pending migration must also be detected");
+    await local.exec("CREATE TABLE reservation_application_history (id text)");
+    await checkSchema();
+    await local.exec("DROP INDEX account_active_login_email_unique");
+    await assert.rejects(checkSchema(), /マイグレーションが未適用/, "a function without its uniqueness constraint is not ready");
     assert.equal((await local.query<{ email: string }>("SELECT email FROM account WHERE id='a'")).rows[0].email, " Test@example.test ");
   } finally { await local.close(); }
 });

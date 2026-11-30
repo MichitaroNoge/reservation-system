@@ -4,8 +4,12 @@ import type { ReactNode } from "react";
 import { CustomerPageHeader } from "@/components/ui/customer-page-header";
 import { CustomerPageFrame } from "@/components/ui/customer-page-layout";
 import { inquiryCategories, inquiryStatuses, inquiryDate, mailStatusLabels, type InquiryDetail } from "@/lib/inquiries/types";
+import { useCustomerSession } from "@/app/reservations/hooks/use-customer-session";
+import { useCustomerAccount } from "@/app/reservations/hooks/use-customer-account";
 
 export function ContactShell({ title, children, wide = false }: { title: string; children: ReactNode; wide?: boolean }) {
+  const { customerUser, customerAuthLoading } = useCustomerSession();
+  useCustomerAccount(customerUser, customerAuthLoading);
 return <main className="min-h-screen bg-background text-foreground">
     <CustomerPageHeader>{null}</CustomerPageHeader>
     <CustomerPageFrame wide={wide}><div className="p-4 sm:p-6">

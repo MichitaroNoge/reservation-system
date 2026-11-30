@@ -4,7 +4,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 
 function AuthBrand() {
   return <div className="mb-6 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary text-lg font-semibold text-primary-foreground">R</span><div><strong className="block text-base">Reserve</strong><small className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Operations</small></div></div>;
@@ -32,5 +32,5 @@ export function AdminLogin({ onLogin, onCustomer, error }: { onLogin: (email: st
     }
   };
 
-  return <main className="grid min-h-screen place-items-center bg-background p-5"><Card className="w-full max-w-md"><CardHeader><AuthBrand/><CardTitle className="text-xl">管理画面ログイン</CardTitle><CardDescription>予約・顧客・店舗・メニューを管理するには、管理者アカウントでログインしてください。</CardDescription></CardHeader><CardContent><form onSubmit={submit} className="grid gap-5"><Label className="grid gap-2">メールアドレス<Input type="email" value={email} autoComplete="email" onChange={event => setEmail(event.target.value)} required /></Label><Label className="grid gap-2">パスワード<Input type="password" value={password} autoComplete="current-password" onChange={event => setPassword(event.target.value)} required /></Label>{(message || error) && <Alert>{message || error}</Alert>}<Button type="submit" disabled={submitting}>{submitting ? <><LoaderCircle className="animate-spin"/>確認中...</> : <><LogIn/>ログイン</>}</Button><Button type="button" variant="ghost" onClick={onCustomer}>顧客予約フォームを表示</Button></form></CardContent></Card></main>;
+  return <main className="grid min-h-screen place-items-center bg-background p-5"><Card className="w-full max-w-md"><CardHeader><AuthBrand/><CardTitle className="text-xl">管理画面ログイン</CardTitle><CardDescription>予約・顧客・店舗・メニューを管理するには、管理者アカウントでログインしてください。</CardDescription></CardHeader><CardContent><form onSubmit={submit} className="grid gap-5"><FormField label="メールアドレス" required><Input type="email" value={email} autoComplete="email" onChange={event => setEmail(event.target.value)} required /></FormField><FormField label="パスワード" required><Input type="password" value={password} autoComplete="current-password" onChange={event => setPassword(event.target.value)} required /></FormField>{(message || error) && <Alert>{message || error}</Alert>}<Button type="submit" disabled={submitting}>{submitting ? <><LoaderCircle className="animate-spin"/>確認中...</> : <><LogIn/>ログイン</>}</Button><Button type="button" variant="ghost" onClick={onCustomer}>顧客予約フォームを表示</Button></form></CardContent></Card></main>;
 }

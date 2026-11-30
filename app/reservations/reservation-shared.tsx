@@ -15,6 +15,7 @@ import {
   type SetStateAction
 } from "react";
 import { Icon } from "./components/common";
+import { FieldRequirement } from "@/components/ui/field-requirement";
 import {
   STATUS,
   VISIT_MENU_NAME
@@ -115,7 +116,7 @@ function MenuPicker({
   };
   return (
     <fieldset className="mt-5 min-w-0">
-      <legend className="mb-3 text-sm font-medium">メニュー <span className="ml-2 text-xs font-normal text-muted-foreground">複数選択可・任意</span></legend>
+      <legend className="mb-3 text-sm font-medium">メニュー<FieldRequirement required={false} /><span className="ml-2 text-xs font-normal text-muted-foreground">複数選択可</span></legend>
       {loading ? <p role="status" className="py-4 text-sm text-muted-foreground">メニューを読み込み中…</p> : error ? <div role="alert" className="flex flex-wrap items-center gap-3 py-3 text-sm text-destructive"><p>{error}</p>{onRetry && <Button type="button" variant="outline" onClick={onRetry}>再読み込み</Button>}</div> : menuCatalog.length === 0 ? <p role="status" className="py-4 text-sm text-muted-foreground">現在選択できるメニューはありません。メニュー未確定のままお進みいただけます。</p> : <div className="menu-check-grid">
       {menuCatalog.map((menu) => (
         <button
@@ -151,7 +152,7 @@ function GroupReservationContactFields({
 }) {
   return (
     <div className="grid min-w-0 gap-4">
-      <FormField label="予約担当者名">
+      <FormField label="予約担当者名" required>
         <Input
           value={form.bookingContactName ?? ""}
           onChange={(event) =>
@@ -163,7 +164,7 @@ function GroupReservationContactFields({
           }
         />
       </FormField>
-      <FormField label="当日責任者名">
+      <FormField label="当日責任者名" required>
         <Input
           value={form.dayContactName ?? ""}
           onChange={(event) =>
@@ -174,7 +175,7 @@ function GroupReservationContactFields({
           }
         />
       </FormField>
-      <FormField label="当日責任者携帯番号">
+      <FormField label="当日責任者携帯番号" required>
         <Input
           value={form.dayContactPhone ?? ""}
           onChange={(event) =>
@@ -216,7 +217,7 @@ function GroupReservationPeopleFields({
           }
         />
         <small id={tcHelpId} className="text-xs font-normal leading-relaxed text-muted-foreground">
-          添乗員・通訳ガイド様の現地でのお食事。（同食、同額となります。）
+          添乗員・通訳ガイド様の現地でのお食事。（同食、同額となります。）該当しない場合は0のままにしてください。
         </small>
       </FormField>
       <FormField label="D/G">
@@ -234,7 +235,7 @@ function GroupReservationPeopleFields({
           }
         />
         <small id={dgHelpId} className="text-xs font-normal leading-relaxed text-muted-foreground">
-          ドライバー・ガイド様の持ち帰り弁当1,000円（税込）（店舗にとりに来ていただくようになります。）
+          ドライバー・ガイド様の持ち帰り弁当1,000円（税込）（店舗にとりに来ていただくようになります。）該当しない場合は0のままにしてください。
         </small>
       </FormField>
     </div>
@@ -253,7 +254,7 @@ function GroupReservationFields({
     <div className="group-reservation-fields">
       <p className="section-label">団体情報</p>
       <div className="grid min-w-0 gap-4">
-        <FormField label="団体名">
+        <FormField label="団体名" required>
           <Input
             value={form.groupName ?? ""}
             onChange={(event) =>
@@ -275,7 +276,7 @@ function GroupReservationFields({
             }
           />
         </FormField>
-        <FormField label="団体種別">
+        <FormField label="団体種別" required>
           <Select
             value={form.groupType ?? ""}
             onChange={(event) =>

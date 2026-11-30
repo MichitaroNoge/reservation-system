@@ -13,13 +13,15 @@ const meta = {
   title: "UI/FormField", component: FormField,
   args: { label: "お名前", children: <Input placeholder="お名前を入力" /> },
   decorators: [(Story) => <div className="max-w-customer-form"><Story /></div>],
-  parameters: { docs: { description: { component: "ラベル・必須・項目エラーと入力欄のid、aria属性を共用します。" } } },
+  parameters: { docs: { description: { component: "ラベル横の青い必須バッジ・（任意）表示と、項目エラー、入力欄のid・aria属性を共用します。読み取り専用はshowRequirement=falseで表示します。" } } },
 } satisfies Meta<typeof FormField>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Required: Story = { args: { required: true } };
+export const Optional: Story = { args: { label: "住所", required: false, children: <Input autoComplete="street-address" /> } };
+export const ReadOnly: Story = { args: { label: "予約番号", showRequirement: false, children: <Input readOnly value="RSV-1001" /> } };
 export const Error: Story = { args: { required: true, error: "お名前を入力してください。" } };
 export const TextareaError: Story = { args: { label: "内容", required: true, error: "内容を入力してください。", children: <Textarea /> } };
 

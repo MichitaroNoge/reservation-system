@@ -43,8 +43,8 @@ export function CustomerEmailChangeScreen({ customerEmail, onBack, busy = false,
     {message && <Alert role={failed ? "alert" : "status"} className={failed ? "border-destructive/40 text-destructive" : "border-success/40"}>{message}</Alert>}
     <form id="customer-email-change-form" noValidate className="grid gap-5" onSubmit={submit}>
       {(["email", "confirmation"] as const).map(name => <div key={name} className="grid gap-2">
-        <Label htmlFor={`customer-email-${name}`}>{name === "email" ? "新しいメールアドレス" : "新しいメールアドレス（確認）"} <span className="text-xs text-muted-foreground">必須</span></Label>
-        <Input {...form.register(name)} id={`customer-email-${name}`} type="email" inputMode="email" autoComplete="email" maxLength={255} disabled={submitting} aria-invalid={Boolean(form.formState.errors[name])} aria-describedby={form.formState.errors[name] ? `customer-email-${name}-error` : undefined} />
+        <Label htmlFor={`customer-email-${name}`} required>{name === "email" ? "新しいメールアドレス" : "新しいメールアドレス（確認）"} </Label>
+        <Input aria-required={true} {...form.register(name)} id={`customer-email-${name}`} type="email" inputMode="email" autoComplete="email" maxLength={255} disabled={submitting} aria-invalid={Boolean(form.formState.errors[name])} aria-describedby={form.formState.errors[name] ? `customer-email-${name}-error` : undefined} />
         {form.formState.errors[name] && <p id={`customer-email-${name}-error`} role="alert" className="text-sm text-destructive">{form.formState.errors[name]?.message}</p>}
       </div>)}
       {error && <Alert role="alert" className="border-destructive/40 text-destructive">{error}</Alert>}
@@ -78,8 +78,8 @@ export function CustomerAccountDeletionScreen({ customerEmail, onBack, busy = fa
     <Alert className="border-destructive/40"><p>アカウントを削除するとログインできなくなります。この操作は取り消せません。</p></Alert>
     <form id="customer-account-deletion-form" noValidate className="grid gap-4" onSubmit={submit}>
       {!hasGoogle && <div className="grid gap-2">
-        <Label htmlFor="account-deletion-password">現在のパスワード <span className="text-xs text-muted-foreground">必須</span></Label>
-        <Input {...form.register("password", { required: "現在のパスワードを入力してください。" })} id="account-deletion-password" type="password" autoComplete="current-password" disabled={submitting} aria-invalid={Boolean(form.formState.errors.password)} aria-describedby={form.formState.errors.password ? "account-deletion-password-error" : undefined} />
+        <Label htmlFor="account-deletion-password" required>現在のパスワード </Label>
+        <Input aria-required={true} {...form.register("password", { required: "現在のパスワードを入力してください。" })} id="account-deletion-password" type="password" autoComplete="current-password" disabled={submitting} aria-invalid={Boolean(form.formState.errors.password)} aria-describedby={form.formState.errors.password ? "account-deletion-password-error" : undefined} />
         {form.formState.errors.password && <p id="account-deletion-password-error" role="alert" className="text-sm text-destructive">{form.formState.errors.password.message}</p>}
       </div>}
       {hasGoogle && <p className="text-sm text-muted-foreground">削除する前に、連携済みのGoogleアカウントで本人確認を行います。</p>}

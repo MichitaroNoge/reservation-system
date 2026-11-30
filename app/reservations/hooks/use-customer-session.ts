@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { browserLocalPersistence, createUserWithEmailAndPassword, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential, reload, sendEmailVerification, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signOut, verifyBeforeUpdateEmail, type User } from "firebase/auth";
 import { firebaseAuth } from "../firebase-client";
 import { completeCustomerRegistration } from "@/lib/customer-registration";
 import { createCustomerAuthState } from "@/lib/customer-auth-state";
+import { customerAccountIdentity } from "@/lib/customer-account-state";
+import { customerAccountState } from "./use-customer-account";
 
 const customerAuthPersistence = setPersistence(firebaseAuth, browserLocalPersistence);
 const customerAuthState = createCustomerAuthState<User>(({ setUser, setError }) => {
@@ -13,7 +15,7 @@ const customerAuthState = createCustomerAuthState<User>(({ setUser, setError }) 
   }).then(() => {
     onAuthStateChanged(firebaseAuth, setUser);
   });
-});
+}, user => customerAccountState.setIdentity(customerAccountIdentity(user)));
 
 export function useCustomerSession() {
   const { user: customerUser, loading: customerAuthLoading, error: persistenceError } = useSyncExternalStore(customerAuthState.subscribe, customerAuthState.getSnapshot, customerAuthState.getServerSnapshot);
@@ -53,13 +55,13 @@ export function useCustomerSession() {
     await sendEmailVerification(firebaseAuth.currentUser);
   };
 
-  const refreshEmailVerification = async () => {
+  const refreshEmailVerification = useCallback(async () => {
     const user = firebaseAuth.currentUser;
     if (!user) return null;
     await reload(user);
     customerAuthState.setUser(firebaseAuth.currentUser);
     return firebaseAuth.currentUser;
-  };
+  }, []);
 
   const resetCustomerPassword = async (email: string) => {
     setCustomerAuthError("");

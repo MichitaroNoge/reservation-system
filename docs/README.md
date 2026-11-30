@@ -91,3 +91,8 @@
 - [76. システム品質レビューと修正](76-system-quality-review-2026-11-07.md)
 - [77. 品質レビュー修正の再レビュー](77-quality-fix-re-review-2026-11-07.md)
 - [78. システム全体の最終品質検証](78-final-quality-validation-2026-11-07.md)
+- [予約入口の取得待ちの解消](customer-entry-navigation-2026-11-28.md)
+- [顧客画面のお客様情報の共有](customer-shared-information-2026-11-28.md)
+- [Google登録後のプロフィール保存エラーと開発DBの復旧](customer-registration-db-recovery-2026-11-28.md)
+- [起動初回のGoogleログインの競合解消](google-login-preparation-race-2026-11-28.md)
+- [システム全体の必須・任意表示の統一](required-fields-2026-11-28.md)

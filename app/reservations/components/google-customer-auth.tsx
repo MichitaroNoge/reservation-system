@@ -7,6 +7,13 @@ import { ApiRequestError, requestJson } from "../api-client";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { createGoogleChallengeLoader } from "@/lib/google-challenge-request";
+
+const loadGoogleChallenge = createGoogleChallengeLoader(({ mode, authToken }) =>
+  requestJson<{ nonce: string; clientId: string }>("/api/auth/google/challenge", {
+    method: "POST", authToken, body: JSON.stringify({ mode }), cache: "no-store",
+  }),
+);
 
 type GoogleId = { initialize(options: { client_id: string; nonce: string; auto_select: boolean; callback(response: { credential: string }): void }): void; renderButton(element: HTMLElement, options: { type: string; theme: string; size: string; text: string; locale: string; width: number }): void; cancel(): void };
 declare global { interface Window { google?: { accounts: { id: GoogleId } } } }
@@ -81,7 +88,7 @@ export function GoogleCustomerAuthProvider({ children, ...value }: AuthContext &
 export function GoogleCustomerButton({ mode = "login", registration = false, onComplete, onBusyChange, onLinkAuthenticationRequired }: { mode?: "login" | "link" | "reauth"; registration?: boolean; onComplete?: () => void; onBusyChange?: (busy: boolean) => void; onLinkAuthenticationRequired?: (message: string) => void }) {
   const context = useContext(GoogleContext), host = useRef<HTMLDivElement>(null), callback = useRef({ context, onComplete, onLinkAuthenticationRequired });
   callback.current = { context, onComplete, onLinkAuthenticationRequired };
-  const enabled = Boolean(context), uid = context?.user?.uid;
+  const enabled = Boolean(context), uid = mode === "login" ? undefined : context?.user?.uid;
   const [retry, setRetry] = useState(0), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState("");
   useEffect(() => { onBusyChange?.(busy); return () => onBusyChange?.(false); }, [busy, onBusyChange]);
   useEffect(() => {
@@ -97,7 +104,7 @@ export function GoogleCustomerButton({ mode = "login", registration = false, onC
     host.current?.replaceChildren();
     void (async () => {
       const authToken = mode === "login" ? undefined : await firebaseAuth.currentUser?.getIdToken();
-      const init = await requestJson<{ nonce: string; clientId: string }>("/api/auth/google/challenge", { method: "POST", authToken, body: JSON.stringify({ mode }), cache: "no-store" });
+      const init = await loadGoogleChallenge({ mode, authToken });
       const id = await googleSdk(); if (!active || !host.current) return;
       host.current.replaceChildren();
       id.initialize({ client_id: init.clientId, nonce: init.nonce, auto_select: false, callback: response => {

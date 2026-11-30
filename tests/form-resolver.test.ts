@@ -20,6 +20,9 @@ test("booking resolver returns Japanese field errors for invalid numbers and non
 
 test("inquiry resolver maps nested refinement errors, accepts numeric strings and normalizes email", async () => {
   const resolve = zodResolver(inquiryFormSchema);
+  const unselected = await resolve({ name: "本人", email: "customer@example.test", category: "" }, undefined, options);
+  assert.deepEqual(unselected.values, {});
+  assert.equal(unselected.errors.category?.message, "問い合わせ種別を選択してください。");
   const values = { name: "本人", email: "Customer@Example.test", category: "availability" as const, mealDate: "2099-11-15", mealStartTime: "12:00", people: "24" };
   const result = await resolve(values, undefined, options);
   assert.deepEqual(result.errors, {});

@@ -14,7 +14,7 @@ import { CustomerPageActions } from "@/components/ui/customer-page-layout";
 import { useCustomerSession } from "@/app/reservations/hooks/use-customer-session";
 import { loadCustomerAccount } from "@/app/reservations/hooks/use-customer-account";
 import { ApiRequestError, requestJson } from "@/app/reservations/api-client";
-import { inquiryFormSchema, generalInquiryCategories, reservationInquiryCategories, type InquiryFormInput } from "@/lib/inquiries/types";
+import { inquiryFormSchema, generalInquiryCategories, reservationInquiryCategories, type InquiryFormInput, type InquiryFormValues } from "@/lib/inquiries/types";
 import { ContactShell } from "./shared";
 import { AnonymousInquiryFormSession, type InquiryFormProof } from "./anonymous-form-session";
 import { availabilityDateError, inquiryToday, MAX_INQUIRY_PEOPLE } from "@/lib/inquiries/availability";
@@ -27,13 +27,14 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
   const [ready, setReady] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false), [locked, setLocked] = useState(false), [done, setDone] = useState<{ number: string; receiptEmailSent: boolean; message: string } | null>(null);
   const [prepareVersion, setPrepareVersion] = useState(0);
   const [minimumMealDate, setMinimumMealDate] = useState("");
-  const challenge = useRef<AnonymousInquiryFormSession | null>(null), website = useRef<HTMLInputElement>(null), savedInput = useRef<InquiryFormInput | null>(null), requestKey = useRef<string>(""), previousUser = useRef<string | null | undefined>(undefined), submitting = useRef(false);
+  const challenge = useRef<AnonymousInquiryFormSession | null>(null), website = useRef<HTMLInputElement>(null), savedInput = useRef<InquiryFormValues | null>(null), requestKey = useRef<string>(""), previousUser = useRef<string | null | undefined>(undefined), submitting = useRef(false);
   const liveFormSchema = inquiryFormSchema.superRefine((value, context) => {
     const message = !savedInput.current && value.category === "availability" ? availabilityDateError(value.mealDate) : undefined;
     if (message) context.addIssue({ code: "custom", path: ["mealDate"], message });
   });
-  const { register, handleSubmit, setValue, setError: setFieldError, trigger, getFieldState, reset, watch, formState: { errors, isDirty } } = useForm<InquiryFormInput>({ resolver: zodResolver(liveFormSchema), defaultValues: { name: "", email: "", category: reservationNumber ? "reservation" : "availability", subject: "", body: "", mealDate: "", mealStartTime: "", people: "" } });
-  const availability = !reservation && watch("category") === "availability";
+  const { register, handleSubmit, setValue, setError: setFieldError, trigger, getFieldState, reset, watch, formState: { errors, isDirty } } = useForm<InquiryFormInput, unknown, InquiryFormValues>({ resolver: zodResolver(liveFormSchema), defaultValues: { name: "", email: "", category: reservationNumber ? "reservation" : "", subject: "", body: "", mealDate: "", mealStartTime: "", people: "" } });
+  const category = watch("category");
+  const availability = !reservation && category === "availability";
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const refresh = () => {
@@ -51,7 +52,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
     if (authLoading) return;
     const identity = JSON.stringify([user?.uid ?? null, reservationNumber ?? null]);
     if (previousUser.current !== identity) {
-      reset({ name: "", email: "", category: reservationNumber ? "reservation" : "availability", subject: "", body: "", mealDate: "", mealStartTime: "", people: "" });
+      reset({ name: "", email: "", category: reservationNumber ? "reservation" : "", subject: "", body: "", mealDate: "", mealStartTime: "", people: "" });
       previousUser.current = identity; setDone(null); setLocked(false); savedInput.current = null; requestKey.current = crypto.randomUUID(); challenge.current = null;
     }
     let cancelled = false; setReady(false); setError("");
@@ -76,7 +77,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
     window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", refresh);
     return () => { clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [user, ready, done]);
-  const submit = async (values: InquiryFormInput) => {
+  const submit = async (values: InquiryFormValues) => {
     if (submitting.current || !ready) return; submitting.current = true; setBusy(true); setError(""); setLocked(true); savedInput.current ??= values;
     const submittingKey = requestKey.current, session = challenge.current, submittedInput = savedInput.current;
     try {
@@ -131,9 +132,10 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       <div>
         <Label htmlFor="category" required>問い合わせ種別
         </Label>
-        <Select aria-required={true} {...register("category")} id="category" className="mt-2" disabled={!!reservation || locked}>{Object.entries(categories).map(([key, label]) =>
+        <Select aria-required={true} {...register("category")} id="category" className="mt-2" disabled={!!reservation || locked} aria-invalid={!!errors.category} aria-describedby={errors.category ? "category-error" : undefined}>
+          {!reservation && <option value="">選択してください</option>}{Object.entries(categories).map(([key, label]) =>
           <option key={key} value={key}>{label}</option>)}</Select>{fieldError("category")}</div>
-      {availability ? <fieldset className="space-y-4">
+      {category && (availability ? <fieldset className="space-y-4">
         <legend className="text-sm font-medium">ご希望の食事日時・人数</legend>
         <p className="text-xs text-muted-foreground">日時は日本時間で入力してください。</p>
         <div className="grid min-w-0 gap-4 sm:grid-cols-3">
@@ -147,11 +149,11 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       </fieldset> : <div>
         <Label htmlFor="subject" required>件名 </Label>
         <Input aria-required={true} {...register("subject")} id="subject" className="mt-2" maxLength={200} readOnly={locked} aria-invalid={!!errors.subject} aria-describedby={errors.subject ? "subject-error" : undefined} />{fieldError("subject")}
-      </div>}
-      <div>
+      </div>)}
+      {category && <div>
         <Label htmlFor="body" required={!availability}>{availability ? "その他質問" : "問い合わせ内容"} </Label>
         <Textarea aria-required={!availability} {...register("body")} id="body" className="mt-2 min-h-48" maxLength={5000} readOnly={locked} aria-invalid={!!errors.body} aria-describedby={errors.body ? "body-error" : undefined} />{fieldError("body")}
-      </div>
+      </div>}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input ref={website} id="website" name="website" tabIndex={-1} autoComplete="off" />

@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {generalInquiryCategories,reservationInquiryCategories,inquiryCategories,generalInquirySubmissionSchema,inquirySubmissionSchema,inquiryReplySchema,inquiryStatuses,parseInquiryQuery,inquiryDate,inquiryNumber,parseReservationInquiryQuery} from "../lib/inquiries/types";
+import {generalInquiryCategories,reservationInquiryCategories,inquiryCategories,inquiryFormSchema,generalInquirySubmissionSchema,inquirySubmissionSchema,inquiryReplySchema,inquiryStatuses,parseInquiryQuery,inquiryDate,inquiryNumber,parseReservationInquiryQuery} from "../lib/inquiries/types";
 import {inquiryAvailabilitySchema,inquiryMessageText} from "../lib/inquiries/availability";
 import {buildEmailContent} from "../lib/email/email-layout";
 const availabilityFields={mealDate:"2099-11-15",mealStartTime:"12:00",people:24};
 const input={name:"氏名",email:"Customer@Example.test",category:"other",subject:"件名",body:"内容",requestKey:"51fed5da-c69b-44d4-801d-fb9571359168"};
+
+test("inquiry forms require an explicit category and submissions reject an unselected category",()=>{
+ const result=inquiryFormSchema.safeParse({...input,category:""});
+ assert.equal(result.success,false);
+ if(!result.success) assert.deepEqual(result.error.issues.map(issue=>({path:issue.path,message:issue.message})),[{path:["category"],message:"問い合わせ種別を選択してください。"}]);
+ for(const schema of [inquirySubmissionSchema,generalInquirySubmissionSchema]) assert.equal(schema.safeParse({...input,category:""}).success,false);
+ for(const category of ["other","reservation"]) assert.equal(inquiryFormSchema.safeParse({...input,category}).success,true);
+ assert.equal(inquiryFormSchema.safeParse({...input,...availabilityFields,category:"availability",subject:"",body:""}).success,true);
+});
 test("inquiries validate fields, reject identity/recipient overrides and normalize email",()=>{
  assert.equal(inquirySubmissionSchema.parse(input).email,"customer@example.test");
  for(const patch of [{subject:"A\r\nB"},{body:"x\0y"},{name:""},{email:"wrong"},{body:"a".repeat(5001)},{reservationId:"RSV-1000"},{userId:"foreign"},{to:"foreign@example.test"},{category:"forged"}])assert.equal(inquirySubmissionSchema.safeParse({...input,...patch}).success,false);

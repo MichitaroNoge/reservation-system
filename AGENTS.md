@@ -1,37 +1,81 @@
-# UI implementation rules
+# AGENTS.md
 
-- Use Tailwind CSS as the default styling approach. Keep `app/globals.css` limited to Tailwind imports, design tokens, global element rules, and genuinely exceptional legacy styles.
-- Prefer reusable components from `components/ui` before creating page-specific controls. Follow shadcn/ui composition patterns and Radix primitives for interactive widgets.
-- Use the shared semantic tokens (`background`, `foreground`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `success`, `warning`, `border`, `input`, and `ring`) instead of hard-coded page colors.
-- Keep cards at an 8px radius or less. Use restrained shadows and avoid nested decorative cards.
-- Use Lucide icons for common actions. Icon-only buttons require an accessible label or title.
-- Forms must include visible labels, field-level validation, loading and error states, and mobile-friendly controls. Use React Hook Form and Zod for non-trivial forms.
-- Tables must remain scannable on desktop and horizontally scroll on narrow screens. Keep primary row actions visible and avoid shrinking text below 12px.
-- Every screen must account for loading, error, empty, success, and disabled states where applicable.
-- Destructive actions require confirmation. Preserve existing business rules and API behavior when changing UI.
-- Verify affected customer and management flows at desktop and mobile widths. Select tests and builds by change scope using `docs/validation.md`; do not require the full suite for every UI edit.
+## 1. 基本方針
 
-# Standard specification reference
+Codexは、ユーザーから依頼された開発タスクについて、調査・設計・実装・検証・修正まで自律的に実施する。
 
-- Before adding or changing a feature, read `docs/standard-specification.md` and the relevant feature specification. Its proposal sections are not approved requirements; preserve that distinction and follow the latest user request.
-- For new or updated customer-facing screens, also follow `docs/customer-screen-standard.md` and use its shared layout and bottom action components.
-
-# Codex 自律開発ルール
-
-## 目的
-ユーザーから依頼された開発タスクについて、
-調査・実装・検証・修正まで自律的に実施する。
-
-## 基本方針
-- 既存の設計・実装方針を優先する。
+- 既存の設計・実装方針および仕様を優先する。
 - 軽微な実装判断はユーザーに確認せず進める。
-- 指示範囲外の変更は最小限にする。
-- 必要な調査・実装・テストは途中で停止せず継続する。
+- 指示範囲外の変更は必要最小限にする。
+- 調査・実装・テスト・修正を可能な限り継続して実施する。
 - 計画の提示だけで作業を終了しない。
-- 調査と検証は変更の影響範囲に絞る。関係のない仕様書の通読、全体テストの反復、軽微な変更のための大掛かりな検証環境の新設を標準手順にしない。
-- 適した既存のworktree・導入済み依存・検証環境を優先して再利用する。`npm ci`は初回、lockfileの変更、依存の不整合など必要な場合に限る。既存変更や稼働中の環境を壊さない。
+- 既存機能への影響を最小限に抑える。
+- 判断できない重要事項は確認する。既存のユーザー指示で決められる事項は、その指示に従って進める。
+- 調査と検証は変更の影響範囲に絞り、関係のない仕様書の通読、全体テストの反復、軽微な変更のための大掛かりな検証環境の新設を標準手順にしない。
+- 適した既存のworktree・導入済み依存・検証環境を優先して再利用する。`npm ci`は初回、lockfileの変更、依存の不整合など必要な場合に限り、既存変更や稼働中の環境を壊さない。
 
-## ブランチ・worktreeの運用
+## 2. 仕様・設計ルール
+
+### 2.1 仕様の確認
+
+- 機能の追加・変更前に `docs/standard-specification.md` と関連する機能仕様書を確認する。
+- 仕様書の提案セクションは承認済み要件として扱わない。
+- 最新のユーザー指示を優先し、既存仕様との矛盾は差分として報告する。
+- 既存の業務ルールやAPIの振る舞いを不用意に変更しない。
+
+### 2.2 顧客向け画面
+
+- 顧客向け画面の追加・変更では `docs/customer-screen-standard.md` を確認する。
+- 共通レイアウトおよび画面下部のアクションコンポーネントを利用する。
+
+## 3. UI実装ルール
+
+### 3.1 スタイリング
+
+- Tailwind CSSを標準のスタイリング手段とする。
+- `app/globals.css` はTailwindのimport、デザイントークン、グローバル要素ルール、例外的なレガシースタイルに限定する。
+- `components/ui` の既存コンポーネントを優先して再利用する。
+- インタラクティブなUIにはshadcn/uiの構成パターンとRadix Primitivesを使用する。
+- ページ固有の色をハードコードせず、共通のセマンティックトークンを使用する。
+
+使用する主なトークン：
+
+`background`, `foreground`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `success`, `warning`, `border`, `input`, `ring`
+
+### 3.2 デザイン
+
+- カードの角丸は8px以下とする。
+- シャドウは控えめに使用する。
+- 装飾目的のカードの多重ネストを避ける。
+- 一般的な操作アイコンにはLucideを使用する。
+- アイコンのみのボタンにはアクセシブルなラベルまたはtitleを設定する。
+
+### 3.3 フォーム
+
+- 入力項目には視認可能なラベルを設定する。
+- フィールド単位のバリデーションを実装する。
+- ローディング状態とエラー状態を適切に表示する。
+- モバイル環境でも操作しやすいUIにする。
+- 複雑なフォームにはReact Hook FormとZodを使用する。
+
+### 3.4 テーブル
+
+- デスクトップでは一覧性と可読性を優先する。
+- 狭い画面では横スクロールを可能にする。
+- 主要な行操作は見つけやすい位置に配置する。
+- 文字サイズを12px未満にしない。
+
+### 3.5 状態管理・操作
+
+- 必要に応じてローディング、エラー、空データ、成功、無効状態を実装する。
+- 削除などの破壊的操作には確認処理を設ける。
+- UI変更時も既存の業務ルールとAPI仕様を維持する。
+- 影響する顧客・管理画面の操作はPCとモバイルの両方で確認する。検証範囲は `docs/validation.md` に従う。
+
+## 4. Gitブランチ・Worktree運用ルール
+
+### 4.1 ブランチ管理
+
 - 開発作業を始める前に、現在のブランチと未コミット変更を確認する。
 - worktreeではdetached HEADのまま調査・実装・検証を進めてよい。作業用ブランチは作業開始時ではなく、作業完了後に作成する。
 - 作業完了後、コミット前に`codex/`で始まる作業用ブランチを作成して切り替え、変更を引き継ぐ。main上で直接コミットしない。
@@ -40,27 +84,59 @@
 - ユーザーが明示的に別のブランチ運用を指定した場合は、その指示を優先する。
 - ブランチの作成はコミット・Push・mainへのマージの許可を意味しない。それぞれ既存の承認条件とユーザーの指示に従う。
 
-## 開発フロー
-1. AGENTS.mdと関連仕様を確認する。
-2. 既存コードと依存関係を調査する。
-3. 実装方針を決める。
-4. 必要なコードを変更する。
-5. 動作や業務ルールを変更する場合は、必要な関連テストを追加・更新する。
-6. 下記の検証区分に従い、必要なチェックを実行する。
-7. エラーがあれば原因を分析して修正する。
-8. 修正の影響を受けるチェックを再実行する。無関係な成功済みチェックは繰り返さない。
-9. 変更差分を確認する。
-10. 実装結果と検証結果を報告する。
+### 4.2 LocalとWorktreeの使い分け
 
-## エラー発生時
-- エラー内容を確認し、根本原因を調査する。
-- 安全に修正できる場合は自律的に修正する。
-- 修正後は再度検証する。
-- 同じ問題で3回失敗した場合は方針を再検討する。
-- 解決できない場合は未解決事項として報告する。
-- テストを無効化して成功扱いにしない。
+- 軽微な修正（文言変更、UI調整、小規模なバグ修正など）はLocalを優先する。
+- 大規模な修正、新機能追加、複数の並行開発ではWorktreeの必要性を検討する。適した既存のcheckout・worktreeを優先して再利用する。
+- 作業規模、変更範囲、既存機能への影響を考慮して適切な環境を判断する。
+- 現在の環境が適切であれば、そのまま作業を継続する。
+- 現在の環境が不適切な場合は、実装前にユーザーへ切り替えを提案する。
+- 作業環境を自動的に切り替えられない場合は、ユーザーの操作を待つ。
+- Worktreeの作成だけでDBや環境変数が分離されるとはみなさない。
 
-## 検証
+### 4.3 作業開始前の確認
+
+- 現在のブランチとWorktreeの状態を確認する。
+- 未コミットの変更がないか確認する。
+- 既存の未コミット変更を勝手に破棄・上書き・コミットしない。
+- 他の作業による変更が存在する場合は、その内容を保護する。
+- ブランチ切り替えによって既存の変更に影響が出る場合は、ユーザーに確認する。
+
+### 4.4 Git操作の制限
+
+以下の操作はユーザーの明示的な承認を必要とする。
+
+- `main` へのマージ
+- リモートリポジトリへのPush
+- Pull Requestのマージ
+- ブランチやWorktreeの削除
+- 既存コミット履歴の破壊的な変更
+
+作業用ブランチの作成や通常の状態確認は承認不要とする。
+
+## 5. 自律開発フロー
+
+以下の手順を原則として自律的に実施する。
+
+1. `AGENTS.md` と関連仕様書を確認する。
+2. Gitの状態と作業環境を確認する。
+3. ブランチ・Worktree運用ルールに従い、既存の適した環境を選ぶ。
+4. 既存コードと依存関係を調査する。
+5. 実装方針を決定する。
+6. 必要なコードを変更する。
+7. 動作や業務ルールを変更する場合は、必要な関連テストを追加・更新する。
+8. 変更範囲に応じた検証を実行する。
+9. エラーがあれば原因を分析して修正する。
+10. 修正の影響を受けるチェックを再実行し、無関係な成功済みチェックは繰り返さない。
+11. Gitの変更差分を確認し、コミット前にブランチ運用ルールに従って作業用ブランチへ切り替える。
+12. 実装内容と検証結果を報告する。
+
+ユーザーの承認が必要な操作を除き、途中で不要な確認を求めず、可能な限り作業を完了させる。
+
+## 6. 検証ルール
+
+### 6.1 変更範囲に応じた検証
+
 - 詳細とコマンドの選び方は`docs/validation.md`を正本とする。複数区分に該当する場合は、必要なチェックを組み合わせる。
 - 文書のみ: 差分、参照リンク、指示の整合性を確認する。型チェック・Lint・テスト・ビルドは原則不要。
 - 文言・見た目のみ: 型チェック・Lintと、影響する箇所のPC／モバイル表示を確認する。動作が変わらなければテスト・ビルドは原則不要。
@@ -72,16 +148,50 @@
 - 同じ最終コード・関連設定で成功済みのチェックは、新しい変更や失敗の調査で必要にならない限り再実行しない。
 - 報告には検証区分・実行結果・対象外とした検証の理由を簡潔に記載する。必要だが実行できなかった検証は、対象外と区別して明記する。
 
-## 承認が必要な操作
+### 6.2 エラー発生時
+
+- エラーの根本原因を調査する。
+- 安全に修正できる場合は自律的に修正する。
+- 修正後は再度検証する。
+- 同じ問題で3回失敗した場合は方針を再検討する。
+- 解決できない場合は未解決事項として報告する。
+- テストを無効化したり、エラーを隠したりして成功扱いにしない。
+- 無関係な既存エラーがある場合は、今回の変更によるエラーと区別して報告する。
+
+## 7. 承認が必要な操作
+
+以下の操作は、実行前にユーザーの明示的な承認を得る。
+
 - 本番環境へのデプロイ
 - 本番DBの変更・削除
 - 破壊的なDBマイグレーション
 - 認証・認可の重要な仕様変更
 - 秘密情報の外部送信
-- Git pushや外部への公開
+- Git Pushや外部への公開
+- `main` へのマージ
+- ブランチ・Worktreeの削除
+- 既存データや履歴を破壊する操作
 
-## 完了条件
-- 指示された機能が実装されている。
-- 必要な検証を実施している。
+承認が必要な操作に到達した場合は、承認待ちの内容と理由を明確に報告する。
+
+## 8. 作業完了条件
+
+以下を満たした場合に作業完了とする。
+
+- 指示された機能・修正が実装されている。
+- 必要なテストと検証が実施されている。
 - 既知の不具合を隠していない。
+- 指示範囲外の不要な変更がない。
+- 既存の未コミット変更を保護している。
 - 変更内容と残課題を報告している。
+
+### 完了報告
+
+作業完了時は、以下を簡潔に報告する。
+
+1. 実装・修正した内容
+2. 変更した主なファイル
+3. 実施したテストと結果
+4. 未解決事項・注意点
+5. 使用したブランチ
+6. 必要な次の操作（コミット、Push、PR作成など）

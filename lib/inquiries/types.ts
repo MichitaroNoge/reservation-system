@@ -29,8 +29,17 @@ function validateInquiryFields(value: z.output<typeof inquiryFieldsSchema>, cont
     if (!value.body) context.addIssue({ code: "custom", path: ["body"], message: "問い合わせ内容を入力してください。" });
   }
 }
-export const inquiryFormSchema = inquiryFieldsSchema.superRefine(validateInquiryFields);
+export const inquiryFormSchema = inquiryFieldsSchema.extend({
+  category: inquiryFieldsSchema.shape.category.or(z.literal("")).transform((category, context) => {
+    if (category === "") {
+      context.addIssue({ code: "custom", message: "問い合わせ種別を選択してください。" });
+      return z.NEVER;
+    }
+    return category;
+  }),
+}).superRefine(validateInquiryFields);
 export type InquiryFormInput = z.input<typeof inquiryFormSchema>;
+export type InquiryFormValues = z.output<typeof inquiryFormSchema>;
 const submissionFields = inquiryFieldsSchema.extend({ requestKey: z.string().uuid(), formToken: z.string().max(2048).optional(), website: z.string().max(200).default("") }).strict();
 export const inquirySubmissionSchema = submissionFields.superRefine(validateInquiryFields);
 export const generalInquirySubmissionSchema = submissionFields.extend({ category: z.enum(["availability", "other"]) }).superRefine(validateInquiryFields);

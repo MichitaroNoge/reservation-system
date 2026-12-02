@@ -5,7 +5,8 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { paymentConditionLabel } from "@/lib/domain";
-import { policyAgreementLabel, reservationBookingTypeLabel, reservationDateTimeLabel, reservationDisplayLabel, reservationMenuLabel } from "../formatters";
+import { policyConsentDate } from "@/lib/cancellation-policy-consent";
+import { reservationBookingTypeLabel, reservationDateTimeLabel, reservationDisplayLabel, reservationMenuLabel } from "../formatters";
 import type { Reservation } from "../types";
 import { PolicyConsentHistory } from "./policy-consent-history";
 
@@ -23,6 +24,8 @@ function DetailFields({ rows }: { rows: DetailRow[] }) {
 export function CustomerReservationDetails({ reservation }: { reservation: Reservation }) {
   const [open, setOpen] = useState(false);
   const group = reservation.bookingType === "travel_agency_group";
+  // Legacy labels without a year must not be parsed as a made-up full date.
+  const receivedAt = /^\d{4}-\d{2}-\d{2}T/.test(reservation.received) ? policyConsentDate(reservation.received) : "日時不明";
   const contactRows: DetailRow[] = [
     [group ? "会社・支店名" : "お名前", group ? reservation.companyBranchName || reservation.customer : reservation.customer],
     ["電話番号", reservation.phone],
@@ -50,6 +53,7 @@ export function CustomerReservationDetails({ reservation }: { reservation: Reser
         <section aria-label="ご予約内容">
           <DetailFields rows={[
             ["予約状況", reservationDisplayLabel(reservation)],
+            ["申請日時", `${receivedAt}（日本時間）`],
             ...(group ? [["利用者区分", reservationBookingTypeLabel(reservation)] as const] : []),
             ["利用日時", reservationDateTimeLabel(reservation)],
             ["人数", `${reservation.people}名`],
@@ -63,7 +67,7 @@ export function CustomerReservationDetails({ reservation }: { reservation: Reser
         <section className="mt-4" aria-label="予約時のお客様情報"><h3 className="font-semibold">予約時のお客様情報</h3><DetailFields rows={contactRows} /></section>
         {showGroup && <section className="mt-4" aria-label="団体情報"><h3 className="font-semibold">団体情報</h3><DetailFields rows={groupRows} /></section>}
         <DetailFields rows={[["支払条件", reservation.paymentCondition ? paymentConditionLabel(reservation.paymentCondition) : undefined], ["備考", reservation.remarks]]} />
-        {reservation.policyConsents?.length ? <div className="my-4"><PolicyConsentHistory consents={reservation.policyConsents} /></div> : reservation.policyAgreement ? <DetailFields rows={[["同意内容", policyAgreementLabel(reservation)]]} /> : null}
+        {reservation.policyConsents?.length ? <div className="my-4"><PolicyConsentHistory consents={reservation.policyConsents} showAcceptedAt={false} /></div> : reservation.policyAgreement ? <DetailFields rows={[["同意内容", `${reservation.policyAgreement.kind === "temporary" ? "仮予約の注意事項" : "キャンセルポリシー"}に同意済み`]]} /> : null}
       </div>
       <footer className="flex justify-end border-t border-border p-4"><Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(false)}>閉じる</Button></footer>
     </DialogContent>

@@ -16,13 +16,13 @@
 
 ## 開発
 
-開発DBはDocker ComposeのPostgreSQL＋Drizzleを使用します。Firebase AuthenticationとResendは既存構成を維持します。
+開発DBはDocker ComposeのPostgreSQLまたはNeonの開発専用PostgreSQLをコマンドで切り替え、どちらもDrizzleを使用します。Firebase AuthenticationとResendは既存構成を維持します。既定はDockerです。Neonの準備・制限・切り替えは[開発DB切り替え手順](docs/development-database-switching.md)を参照してください。
 検証・本番向けにCloud SQL IAM Connector＋Drizzleの接続を用意しました。実環境への反映はバックアップ制限により保留です。`DB_PROVIDER`未設定時の旧Data Connectは読み取り専用で、書き込みは503で停止します。クラウド手順は[運用手順](docs/15-cloud-sql-operation.md)、対応状況は[作業記録](docs/14-p1-remediation-2026-10-15.md)を参照してください。
 
 ### Windowsの準備
 
-1. Node.js 22.12以上、Docker Desktop、WSL 2を準備します。Docker DesktopはLinuxコンテナーで起動してください。
-2. `docker --version`、`docker compose version`、`docker info`が成功することを確認します。
+1. Node.js 22.12以上を準備します。Dockerを使う場合はDocker DesktopとWSL 2も準備し、Linuxコンテナーで起動してください。Neonだけを使う場合はDocker不要です。
+2. Dockerを使う場合は`docker --version`、`docker compose version`、`docker info`が成功することを確認します。
 3. `npm install`を実行します。
 4. `.env.example`を`.env.development`へコピーして、ローカル専用のパスワードを設定します。
    既に`.env.development`がある場合は上書きせず、設定を確認してください。
@@ -59,8 +59,22 @@ Firebaseの公開設定、Firebase Admin認証情報、Resend設定も従来ど�
 `DATABASE_URL`はサーバー専用です。`NEXT_PUBLIC_`を付けないでください。
 
 `APP_ENV`は接続先の環境を識別するための設定です。ビルドで`NODE_ENV=production`になることとは別に扱います。
-既存の`.env.local`やシェルにDB設定がある場合は確認してください。`npm run dev:local`はDBコマンドと同じ設定を読み込み、チェックした値をNext.jsへ明示的に渡します。
-シェル環境変数が優先されるため、過去に設定した`DATABASE_URL`等が残っている場合は解除してください。
+`npm run dev:local`／`start:local`は`.env.development`、`dev:neon`／`start:neon`は`.env.neon`のDB設定を優先して読み込みます。シェルや`.env.local`の古いDB接続先・Cloud SQL設定を引き継がず、チェックした値をNext.jsとワーカーへ明示的に渡します。Auth・Resendの設定は従来の優先順位を維持します。
+既存のローカルDB操作コマンド（`db:up`等）は従来どおりシェル環境変数を優先するため、過去に設定した`DATABASE_URL`等が残っている場合は解除してください。`DB_ENV_FILE`は設定ファイルを明示指定する既存の上書き設定です。通常の切り替えでは設定せず、指定した場合もコマンドと接続先が一致しなければ停止します。
+
+### DockerとNeonの切り替え
+
+起動中のアプリをCtrl+Cで停止してから、使いたい方のコマンドを実行します。接続先はサーバー起動時に固定され、データは自動コピー・同期されません。
+
+```powershell
+# DockerのローカルDB（既存データを継続使用）
+npm run dev:local
+
+# Neonの開発専用DB（.env.neonの準備とマイグレーションが必要）
+npm run dev:neon
+```
+
+どちらもアプリのURLは`http://localhost:3000`です。NeonではDockerの起動は不要です。Neonの接続確認・容量確認は`npm run db:neon -- check`、初期構築・更新は[専用手順](docs/development-database-switching.md)を使います。既存の`db:reset`などはNeonへの接続を拒否します。
 
 開発でメールを試す場合は`RESEND_TEST_RECIPIENT`を自分の検証先に設定してください。Seedはメールを送信しません。
 

@@ -25,11 +25,15 @@ import { consumeDatabaseLimits } from "../../lib/db/abuse-limit-store";
 import { validateUpdateReservationInput } from "../../lib/api-validation";
 import { createReservationOnce } from "../../lib/services/reservation-submission-service";
 import { RateLimitError } from "../../lib/abuse-limits";
+import { assertDevelopmentSchema } from "../../scripts/development-schema";
 
 let db:ReservationDatabase;
 let repo:DrizzleReservationRepository;
 let close:()=>Promise<void>;
 const input = { name:"予約者", email:"customer@example.test", phone:"09000000000", date:"2026-11-15", startTime:"13:00", people:5, menuItems:["テストメニュー"], status:"confirmed" as const };
+test("Docker and Neon startup checks accept the fully migrated application schema", async () => {
+  await assertDevelopmentSchema(text => db.execute<{ ready?: boolean; enumlabel?: string }>(sql.raw(text)));
+});
 before(async()=>{
   if(process.env.DB_TEST_DRIVER === "postgres") {
     if (process.env.DB_TEST_RESET_CONFIRM !== "reservation_system_test") throw new Error("Run test:db:postgres with the explicit local test database confirmation.");

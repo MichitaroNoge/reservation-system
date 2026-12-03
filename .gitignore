@@ -14,6 +14,7 @@ dataconnect/.dataconnect/
 *.tsbuildinfo
 
 !.env.cloud.example
+!.env.neon.example
 
 # Local review capture contains the signed-in administrator identity.
 /docs/review-artifacts/email-preview.png

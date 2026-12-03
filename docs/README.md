@@ -19,6 +19,7 @@
 - `06-business-flow.md`
 - `07-authentication-and-security.md`
 - `10-local-db-migration.md`（開発DB移行と検証範囲）
+- [開発DBのDocker／Neon切り替え](development-database-switching.md)（設定の分離、Neon初期構築、容量確認）
 - `11-api-abuse-controls.md`（回数制限の保存先と運用設定）
 - `12-system-review-2026-10-14.md`（全体レビュー、修正結果、朝の確認手順）
 - `13-system-review-2026-10-15.md`（再レビュー、修正結果、未修正課題、検証範囲）

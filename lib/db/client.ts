@@ -19,7 +19,7 @@ async function createDatabase() {
       const secureOptions = await cloudConnector.getOptions({ instanceConnectionName: config.instanceConnectionName, authType: AuthTypes.IAM, ipType: config.ipType === "PRIVATE" ? IpAddressTypes.PRIVATE : IpAddressTypes.PUBLIC });
       options = { ...secureOptions, user: config.user, database: config.database, max: 5 };
     } catch (error) { connector.close(); throw error; }
-  } else options = { connectionString: config.connectionString, max: 10 };
+  } else options = { connectionString: config.connectionString, max: process.env.DB_TARGET === "neon" ? 2 : 10 };
   const pool = new Pool({ ...options, connectionTimeoutMillis: 10000, idleTimeoutMillis: 30000 });
   pool.on("error", () => console.error("Idle PostgreSQL connection failed."));
   return { pool, db: drizzle(pool, { schema }), connector };

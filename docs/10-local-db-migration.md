@@ -1,5 +1,7 @@
 # 開発DB移行の実装・検証記録
 
+2026-12-02追記: PC上の開発DBにNeonへの明示的な切り替えを追加。以下はDocker移行時点の履歴で、最新の設定優先順位・接続制限の例外・実行手順は[開発DB切り替え手順](development-database-switching.md)を参照する。ローカルreset・テストのクラウド接続禁止は維持する。
+
 対象はローカル開発のみ。Cloud SQL、検証・本番環境、Vercel環境変数は変更していません。
 Data Connectの既存定義・生成SDK・Repositoryは保持し、DB_PROVIDER未指定の既存デプロイは従来実装を選択します。
 

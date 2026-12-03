@@ -1,19 +1,22 @@
 import "server-only";
+import { googleCalendarSyncEnabled } from "../outbound-policy";
 import { asc, count, eq, isNotNull, or, sql } from "drizzle-orm";
 import { googleCalendarConnection as connection, googleCalendarSync as sync, reservation } from "../db/schema";
 import type { ReservationDatabase } from "../repositories/drizzle-reservation-repository";
-import { calendarConfig, CalendarError, calendarMessages, decrypt } from "./security";
+import { assertCalendarEnabled, calendarConfig, CalendarError, calendarMessages, decrypt } from "./security";
 import { googleCalendarClient } from "./client";
 import { type ClientFactory, calendarTransaction } from "./sync";
 
 export async function calendarSettings(db: ReservationDatabase) {
+  const enabled = await googleCalendarSyncEnabled(db);
   let configured = true; try { calendarConfig(); } catch { configured = false; }
   const [row] = await db.select({ email: connection.email, calendarId: connection.calendarId, enabled: connection.enabled, lastRunAt: connection.lastRunAt, lastSuccessAt: connection.lastSuccessAt, lastError: connection.lastError, recoveryAvailable: sql<boolean>`(${connection.lastError} = 'calendar_missing')`, connected: sql<boolean>`(${connection.refreshToken} <> '')` }).from(connection).where(eq(connection.key, "default"));
   const totals = await db.select({ status: sync.status, count: count() }).from(sync).where(or(isNotNull(sync.approvedKind), eq(sync.remotePresent, true), eq(sync.status, "error"))).groupBy(sync.status);
   const attention = await db.select({ number: reservation.reservationCode, status: sync.status, code: sync.lastError, syncedAt: sync.syncedAt }).from(sync).innerJoin(reservation, eq(sync.reservationId, reservation.id)).where(or(eq(sync.status, "error"), eq(sync.lastError, "approval_unknown"))).orderBy(asc(reservation.usageDate)).limit(20);
-  return { supported: true, configured, connection: row ? { ...row, lastError: row.lastError ? calendarMessages[row.lastError] ?? "連携設定を確認してください。" : null } : null, counts: Object.fromEntries(totals.map(t => [t.status, t.count])), errors: attention.map(r => ({ ...r, message: r.code === "approval_unknown" ? "承認履歴が確認できないため連携対象外です。" : calendarMessages[r.code ?? ""] ?? "連携処理を確認してください。" })) };
+  return { supported: true, configured, connection: row ? { ...row, enabled: enabled && row.enabled, lastError: !enabled ? calendarMessages.integration_disabled : row.lastError ? calendarMessages[row.lastError] ?? "連携設定を確認してください。" : null } : null, counts: Object.fromEntries(totals.map(t => [t.status, t.count])), errors: attention.map(r => ({ ...r, message: r.code === "approval_unknown" ? "承認履歴が確認できないため連携対象外です。" : calendarMessages[r.code ?? ""] ?? "連携処理を確認してください。" })) };
 }
 export async function changeCalendarSettings(db: ReservationDatabase, action: "pause" | "resume" | "retry" | "disconnect") {
+  if (action !== "pause" && action !== "disconnect") await assertCalendarEnabled(db);
   return calendarTransaction(db, async tx => {
     const [row] = await tx.select().from(connection).where(eq(connection.key, "default"));
     if (!row) throw new CalendarError("reconnect_required", 409);
@@ -26,6 +29,7 @@ export async function changeCalendarSettings(db: ReservationDatabase, action: "p
   });
 }
 export async function createOrRecoverCalendar(db: ReservationDatabase, calendarId?: string, factory: ClientFactory = googleCalendarClient, replaceCalendarId?: string) {
+  await assertCalendarEnabled(db);
   // Commit an uncertainty marker BEFORE calling the non-idempotent calendars.insert API.
   const row = await calendarTransaction(db, async tx => {
     const [r] = await tx.select().from(connection).where(eq(connection.key, "default"));

@@ -21,6 +21,8 @@ function main() {
       args = [process.env.npm_execpath, "run", "build"];
       break;
     case "auth":
+      // Authentication must also work while business notifications and calendar sync are disabled.
+      env = { ...env, NOTIFICATION_EMAILS_ENABLED: "false", GOOGLE_CALENDAR_SYNC_ENABLED: "false" };
       args = ["node_modules/firebase-tools/lib/bin/firebase.js", "emulators:exec", "--only", "auth", "--project", "demo-reservation-google", "--config", "firebase.auth-test.json", "npm run test:auth:contract"];
       // The CLI starts and owns the emulator. It will pass the actual local endpoint to its child.
       delete env.FIREBASE_AUTH_EMULATOR_HOST;

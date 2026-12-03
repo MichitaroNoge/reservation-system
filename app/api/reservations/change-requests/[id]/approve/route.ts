@@ -1,3 +1,4 @@
+import { notificationEmailsEnabled } from "@/lib/outbound-policy";
 import { finishHistory } from "@/lib/services/reservation-history-service";
 import { historyActor, reservationSnapshot } from "@/lib/reservation-history";
 import { NextResponse } from "next/server";
@@ -28,8 +29,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       await finishHistory(repo, beforeSnapshot, updated.reservation, { kind: "change", status: "approved", actor: historyActor(user, "admin"), referenceId: id, reason: currentRequest.reason, feeAcknowledgement: updated.request.feeAcknowledgement, notificationReference: Date.parse(delivery.requestedAt) >= Date.parse(decisionAt) ? { deliveryKey: delivery.deliveryKey, requestedAt: delivery.requestedAt } : undefined });
       return updated;
     });
-    let approvalEmail: { status: "pending" | "sent" | "failed"; error?: string } = { status: "sent" };
-    if (repository.queueTransactionalEmail) approvalEmail = { status: "pending" };
+    let approvalEmail: { status: "not_requested" | "pending" | "sent" | "failed"; error?: string } = { status: "sent" };
+    if (!(await notificationEmailsEnabled(repository))) approvalEmail = { status: "not_requested" };
+    else if (repository.queueTransactionalEmail) approvalEmail = { status: "pending" };
     else try {
       await requestAndSendApprovalEmail(repository, result.reservation.id, "reservation_change_approved", id);
     } catch (error) {

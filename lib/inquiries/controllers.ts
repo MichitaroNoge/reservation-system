@@ -1,4 +1,5 @@
 import "server-only";
+import { notificationEmailsEnabled, notificationEmailsDisabledMessage } from "../outbound-policy";
 import { z } from "zod";
 import { consumeLimits } from "../abuse-limits";
 import { requireAdmin, requireVerifiedFirebaseUser, verifyOptionalFirebaseUser } from "../auth";
@@ -35,7 +36,7 @@ export async function submit(request: Request, reservationNumber?: string) {
             throw new InquiryError("予約のお問い合わせにはログインが必要です。", 401);
         const availability = !reservation && input.category === "availability" ? inquiryAvailabilitySchema.parse(input) : null;
         const number = await repo.create({ name: input.name, email: input.email, category: reservation ? "reservation" : input.category, subject: availability ? "空き状況について" : input.subject, body: input.body, requestKey: input.requestKey, ...(availability ?? {}) }, actor, user?.uid ?? null, reservation?.id ?? null, submissionLimits(request, input.email, user?.uid ?? null));
-        return json({ number, receiptEmailSent: false, receiptEmailQueued: true, message: "お問い合わせを受け付けました。" }, 201);
+        return json({ number, receiptEmailSent: false, receiptEmailQueued: (await notificationEmailsEnabled(repo.db)), message: "お問い合わせを受け付けました。" }, 201);
     }
     catch (error) {
         return inquiryError(error);
@@ -77,6 +78,7 @@ export async function reply(request: Request, number: string, replyId?: string, 
         sameOrigin(request);
         const repo = await inquiryRepository();
         if (replyId || receipt) {
+            if (!(await notificationEmailsEnabled(repo.db))) throw new InquiryError(notificationEmailsDisabledMessage, 409);
             z.object({}).strict().parse(await readBody(request));
             if (replyId)
                 z.string().uuid().parse(replyId);
@@ -88,7 +90,7 @@ export async function reply(request: Request, number: string, replyId?: string, 
         const detail = await repo.detail(number);
         if (replyId && !detail.replies.some(item => item.id === replyId)) throw new InquiryError("回答が見つかりません。", 404);
         // New replies are queued atomically by prepareReply. Explicit retries reuse the same provider key.
-        await enqueueMail(repo.db, { kind: "inquiry", number, replyId }, true);
+        if ((await notificationEmailsEnabled(repo.db))) await enqueueMail(repo.db, { kind: "inquiry", number, replyId }, true);
         console.info(JSON.stringify({event:"inquiry_mail_admin_action",number,kind:receipt?"receipt":"reply",actor:admin.uid}));
         return json(await repo.detail(number));
     }

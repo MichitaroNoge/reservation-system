@@ -1,3 +1,4 @@
+import { notificationEmailsEnabled } from "@/lib/outbound-policy";
 import { requestHistory } from "@/lib/services/reservation-history-service";
 import { historyActor } from "@/lib/reservation-history";
 import { NextResponse } from "next/server";
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
           if (!isAccountProfileComplete(account)) throw Object.assign(new Error("予約申請の前に、お客様情報の登録を完了してください。"), { statusCode: 409 });
           input.accountFirebaseUid = user.uid;
           input.customerAccountMode = "account";
-          input.receiptEmailRequestedAt = new Date().toISOString();
+          if ((await notificationEmailsEnabled(repository))) input.receiptEmailRequestedAt = new Date().toISOString();
         } else {
           input.customerAccountMode = "admin";
           input.accountFirebaseUid = undefined;
@@ -68,7 +69,8 @@ export async function POST(request: Request) {
       return saved;
     });
     let receiptEmail: { status: "not_requested" | "pending" | "sent" | "failed"; error?: string } = { status: "not_requested" };
-    if (reservation.receiptEmailRequestedAt && repository.queueTransactionalEmail) receiptEmail = { status: reservation.receiptEmailSentAt ? "sent" : (reservation.receiptEmailRetryCount ?? 0) >= 5 ? "failed" : "pending" };
+    if (!(await notificationEmailsEnabled(repository))) receiptEmail = { status: "not_requested" };
+    else if (reservation.receiptEmailRequestedAt && repository.queueTransactionalEmail) receiptEmail = { status: reservation.receiptEmailSentAt ? "sent" : (reservation.receiptEmailRetryCount ?? 0) >= 5 ? "failed" : "pending" };
     else if (reservation.receiptEmailRequestedAt) {
       try {
         reservation = await sendReceiptEmailForReservation(repository, reservation.id);

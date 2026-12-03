@@ -17,6 +17,8 @@ export function validationEnvironment(source: Record<string, string | undefined>
     GOOGLE_CALENDAR_CLIENT_ID: "", GOOGLE_CALENDAR_CLIENT_SECRET: "", GOOGLE_CALENDAR_ENCRYPTION_KEY: "",
     RESEND_API_KEY: "", RESEND_FROM_EMAIL: "", RESEND_ALLOWED_FROM_EMAILS: "", RESEND_TEST_RECIPIENT: "",
     APPROVAL_EMAIL_WORKER_ENABLED: "false",
+    // Legacy environment values must not override persisted master settings.
+    NOTIFICATION_EMAILS_ENABLED: "true", GOOGLE_CALENDAR_SYNC_ENABLED: "true",
     NEXT_PUBLIC_FIREBASE_API_KEY: "demo-key",
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "demo-reservation-google.firebaseapp.com",
     NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo-reservation-google",

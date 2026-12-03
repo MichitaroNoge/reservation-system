@@ -6,6 +6,7 @@ import { ResendEmailClient } from "../lib/email/resend-email-client";
 test("uses the configured test recipient and suppresses bcc", async () => {
   const client = new ResendEmailClient({
     apiKey: "re_test",
+    notificationPolicy: async () => true,
     from: "Reserve <onboarding@resend.dev>",
     testRecipient: "test@golfgearlovers.com",
   });

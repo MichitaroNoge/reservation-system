@@ -1,3 +1,4 @@
+import { notificationEmailsEnabled, notificationEmailsDisabledMessage } from "../outbound-policy";
 import type { ReservationHistory, HistoryQuery } from "../reservation-history";
 import { consumeDatabaseLimits } from "../db/abuse-limit-store";
 import { reservationNotificationSnapshot } from "../services/reservation-notification-state";
@@ -38,6 +39,7 @@ function sorted<T extends { displayOrder: number; name: string }>(items: T[]) { 
 /** Server-side only: instantiated by lib/db/client's server-only runtime factory, or isolated DB tests. */
 export class DrizzleReservationRepository implements ReservationRepository {
   constructor(private readonly db: ReservationDatabase, private readonly inTransaction = false) {}
+  async getOutboundSettings() { return (await import("../db/outbound-settings-store")).readOutboundSettings(this.db); }
 
   consumeEmailLimits(limits: import("../abuse-limits").Limit[]) { return consumeDatabaseLimits(this.db, limits); }
 
@@ -275,7 +277,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
       bookingType: input.bookingType ?? "individual", bookingContactName: input.bookingContactName ?? null, dayContactName: input.dayContactName ?? null, dayContactPhone: input.dayContactPhone ?? null,
       groupName: input.groupName ?? null, groupNameKana: input.groupNameKana ?? null, groupType: input.groupType ?? null, groupTypeOther: input.groupTypeOther ?? null,
       tcCount: input.tcCount ?? 0, dgCount: input.dgCount ?? 0, paymentCondition: normalizePaymentCondition(input.paymentCondition), remarks: input.remarks ?? null,
-      policyAgreementKind: input.policyAgreement?.kind ?? null, policyAgreementAcceptedAt: input.policyAgreement?.acceptedAt ?? null, receiptEmailRequestedAt: input.receiptEmailRequestedAt ?? null,
+      policyAgreementKind: input.policyAgreement?.kind ?? null, policyAgreementAcceptedAt: input.policyAgreement?.acceptedAt ?? null, receiptEmailRequestedAt: (await notificationEmailsEnabled(this)) ? input.receiptEmailRequestedAt ?? null : null,
     }).returning();
     await this.replaceDetails(created.id, menuItems);
     if (input.receiptEmailRequestedAt) await this.queueTransactionalEmail({ kind: "reservation_receipt", reservationId: reservationCode });
@@ -579,7 +581,8 @@ export class DrizzleReservationRepository implements ReservationRepository {
   }
   async createApprovalEmailDelivery(input: Parameters<ReservationRepository["createApprovalEmailDelivery"]>[0]): Promise<ApprovalEmailDelivery> {
     const reservation = await this.rawReservation(input.reservationId);
-    await this.db.insert(s.approvalEmailDelivery).values({ deliveryKey: input.deliveryKey, reservationId: reservation.id, snapshotKey: input.snapshotKey ?? reservationNotificationSnapshot(reservationModel(reservation)), emailType: input.type, referenceId: input.referenceId ?? null, requestedAt: input.requestedAt }).onConflictDoNothing({ target: s.approvalEmailDelivery.deliveryKey });
+    const emailsEnabled = await notificationEmailsEnabled(this);
+    await this.db.insert(s.approvalEmailDelivery).values({ deliveryKey: input.deliveryKey, reservationId: reservation.id, snapshotKey: input.snapshotKey ?? reservationNotificationSnapshot(reservationModel(reservation)), emailType: input.type, referenceId: input.referenceId ?? null, requestedAt: input.requestedAt, stoppedAt: emailsEnabled ? null : input.requestedAt, lastError: emailsEnabled ? null : notificationEmailsDisabledMessage }).onConflictDoNothing({ target: s.approvalEmailDelivery.deliveryKey });
     return (await this.getApprovalEmailDelivery(input.deliveryKey))!;
   }
   async updateApprovalEmailDelivery(deliveryKey: string, input: Parameters<ReservationRepository["updateApprovalEmailDelivery"]>[1]): Promise<ApprovalEmailDelivery> {

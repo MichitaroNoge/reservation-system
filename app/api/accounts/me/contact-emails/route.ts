@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const verificationUrl = `${new URL(request.url).origin}/api/accounts/contact-emails/verify?token=${token}`;
     try {
       const rendered = await renderRepositoryEmail(repository, "additional_email_verification", { customerName: account.name, email, verificationUrl, expiresAt: new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Tokyo" }).format(expiresAt) });
-      await (await repositoryEmailClient(repository)).send({ to: email, ...buildEmailContent(rendered.subject, rendered.body), idempotencyKey: `additional-email-verification/${contactEmail.id}` });
+      await (await repositoryEmailClient(repository, undefined, "authentication")).send({ to: email, ...buildEmailContent(rendered.subject, rendered.body), idempotencyKey: `additional-email-verification/${contactEmail.id}` });
     } catch (error) {
       await repository.deleteAccountContactEmail(contactEmail.id);
       throw error;

@@ -46,6 +46,7 @@ export async function createCalendarFixture(options: { logger?: Logger } = {}) {
     if (!["calendar-test-admin", "calendar-test-member"].includes(value)) throw new Error("Invalid test token");
     return { uid: "calendar-test-user", admin: value === "calendar-test-admin", email_verified: true };
   });
+  await db.insert(schema.outboundSettings).values({ settingKey: "default", notificationEmailsEnabled: true, googleCalendarSyncEnabled: true });
   const repo = new DrizzleReservationRepository(db);
   await repo.createMenu({ name: "検証メニュー", description: "", price: 1000, duration: "60分", displayOrder: 1 });
   await repo.createStore({ name: "検証店舗", displayOrder: 1 });

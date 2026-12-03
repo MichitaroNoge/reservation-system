@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { notificationEmailsEnabled, NotificationEmailsDisabledError, type EmailPurpose } from "../outbound-policy";
 
 export type SendEmailInput = {
   to: string;
@@ -28,7 +29,7 @@ export class ResendEmailClient implements EmailClient {
   private replyTo?: string;
   private testRecipient?: string;
 
-  constructor(options?: { apiKey?: string; from?: string; replyTo?: string; testRecipient?: string }) {
+  constructor(private options?: { apiKey?: string; from?: string; replyTo?: string; testRecipient?: string; purpose?: EmailPurpose; notificationPolicy?: () => Promise<boolean> }) {
     const apiKey = options?.apiKey ?? process.env.RESEND_API_KEY;
     const from = options?.from ?? process.env.RESEND_FROM_EMAIL;
     const replyTo = options?.replyTo ?? process.env.RESEND_REPLY_TO_EMAIL;
@@ -42,6 +43,7 @@ export class ResendEmailClient implements EmailClient {
   }
 
   async send(input: SendEmailInput) {
+    if (this.options?.purpose !== "authentication" && !await (this.options?.notificationPolicy ?? notificationEmailsEnabled)()) throw new NotificationEmailsDisabledError();
     const { data, error } = await this.resend.emails.send(
       {
         from: this.from,

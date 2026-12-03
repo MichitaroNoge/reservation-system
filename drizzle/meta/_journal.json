@@ -162,6 +162,13 @@
       "when": 1794398670657,
       "tag": "0022_reservation_application_history",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796298454908,
+      "tag": "0023_wealthy_natasha_romanoff",
+      "breakpoints": true
     }
   ]
 }

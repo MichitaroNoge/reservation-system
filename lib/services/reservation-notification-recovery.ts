@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { assertNotificationEmailsEnabled, notificationEmailsEnabled } from "../outbound-policy";
 import type { ApprovalEmailDelivery, ApprovalEmailType, Reservation } from "../domain";
 import type { ReservationRepository } from "../repositories/reservation-repository";
 import { repositoryTransaction } from "../repositories/transaction";
@@ -24,16 +25,18 @@ export async function reservationNotificationProblems(repo: ReservationRepositor
     // A newer notice already covers the current booking; keep superseded records in the audit only.
     return !deliveries.some(other => other.deliveryKey !== d.deliveryKey && other.reservationId === d.reservationId && other.snapshotKey === current && (!other.stoppedAt || other.sentAt) && (other.sentAt || d.snapshotKey !== current || other.requestedAt > d.requestedAt || (other.requestedAt === d.requestedAt && other.deliveryKey > d.deliveryKey)));
   });
+  const enabled = await notificationEmailsEnabled(repo);
   return { total: outstanding.length, notifications: outstanding.slice(0,50).map(d => {
     const booking = bookings.get(d.reservationId);
     return { deliveryKey: d.deliveryKey, reservationId: d.reservationId, revision: booking?.revision ?? 0,
-      date: booking?.date, people: booking?.people, status: booking?.status, canSendCurrent: !!booking && !!notificationType(booking),
-      state: d.stoppedAt ? "停止中" : d.retryCount >= 5 ? "要確認" : d.nextAttemptAt ? "送信制限による待機中" : "再試行待ち",
+      date: booking?.date, people: booking?.people, status: booking?.status, canSendCurrent: enabled && !!booking && !!notificationType(booking),
+      state: !enabled || d.stoppedAt ? "停止中" : d.retryCount >= 5 ? "要確認" : d.nextAttemptAt ? "送信制限による待機中" : "再試行待ち",
       lastAttemptAt: d.lastAttemptAt, nextAttemptAt: d.nextAttemptAt };
   }) };
 }
 /** Explicit admin confirmation only. Never reset an ambiguous provider key for automatic retry. */
 export async function recoverReservationNotification(repo: ReservationRepository, key: string, revision: number, action: "send_current" | "record_sent") {
+  if (action === "send_current") await assertNotificationEmailsEnabled(repo);
   const queued = await findApprovalDelivery(repo, key);
   if (!queued) throw Object.assign(new Error("通知が見つかりません。"), { statusCode: 404 });
   const nextKey = await repositoryTransaction(repo, "reservation:" + queued.reservationId, async tx => {

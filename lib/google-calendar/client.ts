@@ -1,7 +1,8 @@
 import "server-only";
 import { OAuth2Client, CodeChallengeMethod } from "google-auth-library";
-import { calendarConfig, calendarScope, CalendarError } from "./security";
+import { assertCalendarEnabled, calendarConfig, calendarScope, CalendarError } from "./security";
 import type { CalendarEvent } from "./policy";
+import type { OutboundPolicySource } from "../outbound-policy";
 
 export function oauthClient() {
   const c = calendarConfig();
@@ -25,7 +26,8 @@ export type CalendarClient = {
   put: (calendarId: string, eventId: string, event: CalendarEvent) => Promise<void>;
   remove: (calendarId: string, eventId: string) => Promise<void>;
 };
-export async function googleCalendarClient(refreshToken: string): Promise<CalendarClient> {
+export async function googleCalendarClient(refreshToken: string, source?: OutboundPolicySource): Promise<CalendarClient> {
+  await assertCalendarEnabled(source);
   const client = oauthClient(); client.setCredentials({ refresh_token: refreshToken });
   let accessToken: string;
   try { const result = await client.getAccessToken(); if (!result.token) throw new Error(); accessToken = result.token; }
@@ -34,6 +36,7 @@ export async function googleCalendarClient(refreshToken: string): Promise<Calend
     throw new CalendarError(e.response?.data?.error === "invalid_grant" || e.response?.status === 401 ? "reconnect_required" : "provider_error");
   }
   async function request(path: string, method: string, data?: unknown) {
+    await assertCalendarEnabled(source);
     try {
       return await fetch(`https://www.googleapis.com/calendar/v3/${path}`, { method, headers: { Authorization: `Bearer ${accessToken}`, ...(data ? { "Content-Type": "application/json" } : {}) }, ...(data ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(8000), redirect: "error", cache: "no-store" });
     } catch { throw new CalendarError("provider_error"); }

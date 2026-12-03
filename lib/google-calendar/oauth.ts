@@ -6,10 +6,11 @@ import { getAuth, type DecodedIdToken } from "firebase-admin/auth";
 import { getFirebaseAdminApp, isAdminToken } from "../auth";
 import type { ReservationDatabase } from "../repositories/drizzle-reservation-repository";
 import { googleCalendarFlow as flow, googleCalendarConnection as connection } from "../db/schema";
-import { calendarConfig, calendarScope, CalendarError, decrypt, encrypt, flowCookie, hash } from "./security";
+import { assertCalendarEnabled, calendarConfig, calendarScope, CalendarError, decrypt, encrypt, flowCookie, hash } from "./security";
 import { authorizationUrl, oauthClient } from "./client";
 import { calendarTransaction } from "./sync";
 export async function beginCalendarOAuth(db: ReservationDatabase, request: Request, uid: string) {
+  await assertCalendarEnabled(db);
   const config = calendarConfig();
   if (new URL(request.url).origin !== config.origin) throw new CalendarError("invalid_flow", 403);
   const state = randomBytes(32).toString("base64url"), browser = randomBytes(32).toString("base64url"), verifier = randomBytes(32).toString("base64url");
@@ -20,6 +21,7 @@ export async function beginCalendarOAuth(db: ReservationDatabase, request: Reque
   result.cookies.set(flowCookie, browser, { httpOnly: true, sameSite: "lax", secure: config.origin.startsWith("https:"), maxAge: 600, path: "/api/admin/google-calendar" }); return result;
 }
 export async function completeCalendarOAuth(db: ReservationDatabase, request: Request) {
+  await assertCalendarEnabled(db);
   const config = calendarConfig(), url = new URL(request.url);
   if (url.origin !== config.origin || url.searchParams.getAll("state").length !== 1 || url.searchParams.getAll("code").length > 1) throw new CalendarError("invalid_flow", 400);
   const state = url.searchParams.get("state") ?? "", code = url.searchParams.get("code");

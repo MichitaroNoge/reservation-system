@@ -106,6 +106,7 @@ const CustomerManagement = dynamic(() => import("./components/customer-managemen
 const EmailTemplateManagement = dynamic(() => import("./components/email-template-management").then(module => module.EmailTemplateManagement), { loading: featureLoading });
 const MenuManagement = dynamic(() => import("./components/menu-management").then(module => module.MenuManagement), { loading: featureLoading });
 const GoogleCalendarSettings = dynamic(() => import("./components/google-calendar-settings").then(module => module.GoogleCalendarSettings), { loading: featureLoading });
+const OutboundSettingsManagement = dynamic(() => import("./components/outbound-settings-management").then(module => module.OutboundSettingsManagement), { loading: featureLoading });
 const OtherSettingsManagement = dynamic(() => import("./components/other-settings-management").then(module => module.OtherSettingsManagement), { loading: featureLoading });
 const PolicyConsentHistory = dynamic(() => import("./components/policy-consent-history").then(module => module.PolicyConsentHistory), { loading: featureLoading });
 const ReservationChangeReviewDialog = dynamic(() => import("./components/reservation-change-review-dialog").then(module => module.ReservationChangeReviewDialog), { loading: featureLoading });
@@ -1134,12 +1135,12 @@ function AdminApp() {
                 view === "customers" ||
                 view === "stores" ||
                 view === "menus" ||
-                view === "otherSettings" || view === "googleCalendarSettings" || view === "emailTemplates" || view === "inquiryReplyTemplates" || view === "reservationNotifications",
+                view === "outboundSettings" || view === "otherSettings" || view === "googleCalendarSettings" || view === "emailTemplates" || view === "inquiryReplyTemplates" || view === "reservationNotifications",
             )} aria-current={(view === "masters" ||
                 view === "customers" ||
                 view === "stores" ||
                 view === "menus" ||
-                view === "otherSettings" || view === "googleCalendarSettings" || view === "emailTemplates" || view === "inquiryReplyTemplates" || view === "reservationNotifications") ? "page" : undefined}
+                view === "outboundSettings" || view === "otherSettings" || view === "googleCalendarSettings" || view === "emailTemplates" || view === "inquiryReplyTemplates" || view === "reservationNotifications") ? "page" : undefined}
             onClick={() => setView("masters")}
           >
             <Icon name="settings" />
@@ -1197,6 +1198,7 @@ function AdminApp() {
                 masters: "マスタ・設定",
                 customers: "顧客管理",
                 stores: "店舗管理",
+                outboundSettings: "通知・外部連携",
                 otherSettings: "受け入れ設定",
                 googleCalendarSettings: "Googleカレンダー連携",
                 menus: "メニュー管理",
@@ -1535,7 +1537,7 @@ function ManagementPage({
   refreshVersion: number;
   view: Exclude<View, "dashboard">;
   onSelectMasterView: (
-    view: "masters" | "customers" | "stores" | "menus" | "emailTemplates" | "inquiryReplyTemplates" | "otherSettings" | "googleCalendarSettings" | "reservationNotifications",
+    view: "masters" | "customers" | "stores" | "menus" | "emailTemplates" | "inquiryReplyTemplates" | "outboundSettings" | "otherSettings" | "googleCalendarSettings" | "reservationNotifications",
   ) => void;
   getAdminToken: () => Promise<string>;
   reservations: Reservation[];
@@ -1649,7 +1651,7 @@ function ManagementPage({
     );
   };
   const isMasterChildView =
-    view === "customers" || view === "stores" || view === "menus" || view === "otherSettings" || view === "googleCalendarSettings" || view === "emailTemplates" || view === "inquiryReplyTemplates" || view === "reservationNotifications";
+    view === "customers" || view === "stores" || view === "menus" || view === "outboundSettings" || view === "otherSettings" || view === "googleCalendarSettings" || view === "emailTemplates" || view === "inquiryReplyTemplates" || view === "reservationNotifications";
   return (
     <ManagementLayout className="management">
       {isMasterChildView && (
@@ -1717,6 +1719,7 @@ function ManagementPage({
         </ApprovalHistoryTabs>
       )}
       {view === "reservationNotifications" && <ReservationNotificationManagement getAdminToken={getAdminToken} />}
+      {view === "outboundSettings" && <OutboundSettingsManagement getAdminToken={getAdminToken} />}
       {view === "otherSettings" && <OtherSettingsManagement getAdminToken={getAdminToken} />}
       {view === "googleCalendarSettings" && <GoogleCalendarSettings getAdminToken={getAdminToken} />}
       {view === "masters" && (
@@ -2277,12 +2280,13 @@ function ReservationChangeRequestPage({
 function MasterManagementPage({
   onSelectMasterView,
 }: {
-  onSelectMasterView: (view: "customers" | "stores" | "menus" | "emailTemplates" | "inquiryReplyTemplates" | "otherSettings" | "googleCalendarSettings" | "reservationNotifications") => void;
+  onSelectMasterView: (view: "customers" | "stores" | "menus" | "emailTemplates" | "inquiryReplyTemplates" | "outboundSettings" | "otherSettings" | "googleCalendarSettings" | "reservationNotifications") => void;
 }) {
   return (
     <section aria-label="マスタ・設定">
       <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("otherSettings")}><Icon name="settings" /><span><strong>受け入れ設定</strong></span><Icon name="arrow" /></button>
+        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("outboundSettings")}><Icon name="settings" /><span><strong>通知・外部連携</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("customers")}>
           <Icon name="users" />
           <span>

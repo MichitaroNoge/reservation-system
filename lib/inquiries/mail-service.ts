@@ -1,4 +1,5 @@
 import "server-only";
+import { assertNotificationEmailsEnabled } from "../outbound-policy";
 import { getReservationRepository } from "../repositories";
 import { getEmailSenderSnapshot, repositoryEmailClient } from "../email/email-sender-settings";
 import { buildEmailContent } from "../email/email-layout";
@@ -14,6 +15,7 @@ export type MailDependencies = {
 const dependencies: MailDependencies = { sender: async () => getEmailSenderSnapshot(await getReservationRepository()), client: async (sender) => repositoryEmailClient(await getReservationRepository(), sender) };
 /** Persist first, use one provider key and immutable payload, then atomically finalize the outbox. */
 export async function deliverInquiryMail(repo: InquiryRepository, target: MailTarget, deps = dependencies) {
+    await assertNotificationEmailsEnabled(repo.db);
     // A previously sent mail must remain a successful no-op even if sender settings are later removed.
     const detail = await repo.detail(target.number);
     if (target.replyId ? detail.replies.some(r => r.id === target.replyId && ["sent", "not_sent"].includes(r.emailStatus)) : detail.inquiry.receiptEmailStatus === "sent")

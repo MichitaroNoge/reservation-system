@@ -55,6 +55,7 @@ before(async()=>{
     db=embedded as unknown as ReservationDatabase;
     close=()=>client.close();
   }
+  await db.insert(schema.outboundSettings).values({ settingKey: "default", notificationEmailsEnabled: true, googleCalendarSyncEnabled: true });
   repo=new DrizzleReservationRepository(db);
   await repo.createMenu({name:"テストメニュー",description:"サンプル",price:1200,duration:"45分",displayOrder:1});
   await repo.createStore({name:"テスト店",displayOrder:1});

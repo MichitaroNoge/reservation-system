@@ -5,6 +5,7 @@ export async function assertDevelopmentSchema(query: (text: string) => Promise<{
   await assertLocalAccountSchema(query);
   for (const statement of [
     "select revision, reservation_lead_days, acceptance_capacity, blocked_periods from system_settings limit 0",
+    "select revision, notification_emails_enabled, google_calendar_sync_enabled from outbound_settings limit 0",
     "select bucket_key from abuse_limit limit 0",
     "select firebase_uid from account_deletion limit 0",
     "select request_key from reservation_submission limit 0",

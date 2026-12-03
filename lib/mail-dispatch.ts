@@ -1,4 +1,5 @@
 import "server-only";
+import { assertNotificationEmailsEnabled, notificationEmailsEnabled } from "./outbound-policy";
 import { randomUUID } from "node:crypto";
 import { and, eq, lte, or, isNull, inArray, sql } from "drizzle-orm";
 import { transactionalMailJob as job } from "./db/schema";
@@ -19,12 +20,17 @@ export type MailJobTarget = {
 };
 export function mailJobKey(target: MailJobTarget) { return target.kind === "reservation_receipt" ? "receipt/" + target.reservationId : "inquiry/" + target.number + "/" + (target.replyId ?? "receipt"); }
 export async function enqueueMail(db: ReservationDatabase, target: MailJobTarget, retry = false) {
+    if (!(await notificationEmailsEnabled(db))) {
+        if (retry) await assertNotificationEmailsEnabled(db);
+        return;
+    }
     const key = mailJobKey(target);
     await db.insert(job).values({ key, target }).onConflictDoNothing();
     if (retry)
         await db.update(job).set({ status: "queued", attempts: 0, requestedAt: new Date().toISOString(), availableAt: new Date().toISOString(), leaseUntil: null, leaseToken: null }).where(and(eq(job.key, key), inArray(job.status, ["done", "failed"])));
 }
 export async function dispatchQueuedMail(repo: ReservationRepository, database?: ReservationDatabase, deliver?: (target: MailJobTarget) => Promise<void>) {
+    if (!(await notificationEmailsEnabled(database ?? repo))) return { processed: 0, disabled: true };
     const db = database ?? await getDatabase();
     let processed = 0;
     const send = deliver ?? (async (target) => { if (target.kind === "reservation_receipt") {

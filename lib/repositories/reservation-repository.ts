@@ -1,6 +1,7 @@
 import type { Account, AccountContactEmail, ApprovalEmailDelivery, ApprovalEmailType, CreateReservationChangeRequestInput, CreateReservationInput, EmailDelivery, EmailSettings, EmailTemplate, Menu, Reservation, ReservationChangeRequest, ReservationRequestType, ReservationStatus, SaveAccountInput, SaveMenuInput, SaveStoreInput, Store, StoreAssignment, UpdateReservationInput } from "../domain";
 
 export type ReservationRepository = {
+  getOutboundSettings?(): Promise<import("../outbound-settings").OutboundSettings>;
   listReservationHistory?(reservationId?: string): Promise<import("../reservation-history").ReservationHistory[]>;
   queryReservationHistory?(query: import("../reservation-history").HistoryQuery): Promise<import("../reservation-history").HistoryPage>;
   createReservationHistory?(entry: import("../reservation-history").ReservationHistory): Promise<import("../reservation-history").ReservationHistory>;

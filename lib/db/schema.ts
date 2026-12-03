@@ -401,6 +401,7 @@ export const reservationSubmission = pgTable("reservation_submission", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull().defaultNow(),
 }, table => [primaryKey({ columns: [table.firebaseUid, table.requestKey] })]);
 
+export const outboundSettings = pgTable("outbound_settings", { settingKey: text("setting_key").primaryKey(), revision: integer("revision").notNull().default(0), notificationEmailsEnabled: boolean("notification_emails_enabled").notNull().default(false), googleCalendarSyncEnabled: boolean("google_calendar_sync_enabled").notNull().default(false) });
 export const systemSettings = pgTable("system_settings", { settingKey: text("setting_key").primaryKey(), revision: integer("revision").notNull().default(0), acceptanceCapacity: integer("acceptance_capacity"), reservationLeadDays: integer("reservation_lead_days").notNull().default(3), blockedPeriods: jsonb("blocked_periods").$type<import("../domain").AcceptanceBlock[]>().notNull().default([]) });
 
 // Inquiries are independent of reservation workflows; contact snapshots never follow profile edits.

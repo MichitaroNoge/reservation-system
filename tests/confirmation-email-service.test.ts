@@ -419,6 +419,7 @@ class RecordingEmailClient implements EmailClient {
 }
 
 class MemoryReservationRepository implements ReservationRepository {
+  async getOutboundSettings() { return { revision: 0, notificationEmailsEnabled: true, googleCalendarSyncEnabled: true }; }
   async getSystemSettings() { return {acceptanceCapacity:null}; }
   async saveSystemSettings(input: import("../lib/domain").SystemSettings) { return input; }
   private approvalEmailDeliveries: ApprovalEmailDelivery[] = [];

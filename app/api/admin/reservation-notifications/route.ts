@@ -1,3 +1,4 @@
+import { notificationEmailsEnabled } from "@/lib/outbound-policy";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/api-validation";
@@ -18,7 +19,7 @@ async function handle(request: Request) {
       message = await recoverReservationNotification(repo, body.deliveryKey, body.revision, body.action);
       console.info(JSON.stringify({ event: "reservation_notification_recovery", actor: admin.uid, action: body.action }));
     }
-    return Response.json({ supported: true, localRetryEnabled: process.env.APPROVAL_EMAIL_WORKER_ENABLED === "true", ...await reservationNotificationProblems(repo), message }, { headers: { "Cache-Control": "private, no-store" } });
+    return Response.json({ supported: true, localRetryEnabled: await notificationEmailsEnabled(repo), ...await reservationNotificationProblems(repo), message }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return apiErrorResponse(error); }
 }
 export const GET = handle;

@@ -1,3 +1,4 @@
+import { notificationEmailsEnabled, notificationEmailsDisabledMessage } from "../outbound-policy";
 import type { ReservationHistory } from "../reservation-history";
 import { reservationNotificationSnapshot } from "../services/reservation-notification-state";
 import { assertReservationChangeAllowed } from "../domain";
@@ -10,6 +11,7 @@ import type { ReservationRepository } from "./reservation-repository";
 import { assertPendingReservationChange } from "../reservation-change";
 
 export type InMemoryReservationDatabase = {
+  outboundSettings?: import("../outbound-settings").OutboundSettings;
   reservations: Reservation[];
   reservationHistory?: ReservationHistory[];
   reservationChangeRequests?: ReservationChangeRequest[];
@@ -81,10 +83,12 @@ function normalizeMenu(menu: Menu): Menu { return { ...menu, displayOrder: menu.
 function normalizeStore(store: Store): Store { return { ...store, displayOrder: store.displayOrder ?? 0 }; }
 
 export class InMemoryReservationRepository implements ReservationRepository {
+  async getOutboundSettings() { return (await this.readDatabase()).outboundSettings ?? { revision: 0, notificationEmailsEnabled: false, googleCalendarSyncEnabled: false }; }
   private database: InMemoryReservationDatabase;
 
   constructor(initial?: Partial<InMemoryReservationDatabase>) {
     this.database = structuredClone({
+      outboundSettings: initial?.outboundSettings ?? { revision: 0, notificationEmailsEnabled: false, googleCalendarSyncEnabled: false },
       reservations: initial?.reservations ?? seedReservations,
       reservationHistory: initial?.reservationHistory ?? [],
       reservationChangeRequests: initial?.reservationChangeRequests ?? [],
@@ -167,7 +171,7 @@ export class InMemoryReservationRepository implements ReservationRepository {
       requestType: input.requestType ?? null,
       policyAgreement: input.policyAgreement,
       confirmationContactedAt: null,
-      receiptEmailRequestedAt: input.receiptEmailRequestedAt ?? null,
+      receiptEmailRequestedAt: (await notificationEmailsEnabled(this)) ? input.receiptEmailRequestedAt ?? null : null,
       receiptEmailSentAt: null,
       receiptEmailLastAttemptAt: null,
       receiptEmailRetryCount: 0,
@@ -259,7 +263,7 @@ export class InMemoryReservationRepository implements ReservationRepository {
     database.approvalEmailDeliveries ??= [];
     const existing = database.approvalEmailDeliveries.find((item) => item.deliveryKey === input.deliveryKey);
     if (existing) return existing;
-    const delivery: ApprovalEmailDelivery = { ...input, snapshotKey: input.snapshotKey ?? reservationNotificationSnapshot(database.reservations.find(r => r.id === input.reservationId)!), id: `AED-${database.approvalEmailDeliveries.length + 1}`, retryCount: 0, sentAt: null, lastAttemptAt: null, lastError: null };
+    const delivery: ApprovalEmailDelivery = { ...input, snapshotKey: input.snapshotKey ?? reservationNotificationSnapshot(database.reservations.find(r => r.id === input.reservationId)!), id: `AED-${database.approvalEmailDeliveries.length + 1}`, retryCount: 0, sentAt: null, lastAttemptAt: null, stoppedAt: (await notificationEmailsEnabled(this)) ? null : input.requestedAt, lastError: (await notificationEmailsEnabled(this)) ? null : notificationEmailsDisabledMessage };
     database.approvalEmailDeliveries.push(delivery);
     await this.writeDatabase(database);
     return delivery;

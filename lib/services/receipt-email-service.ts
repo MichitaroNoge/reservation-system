@@ -1,4 +1,5 @@
 import { RateLimitError } from "../abuse-limits";
+import { assertNotificationEmailsEnabled, notificationEmailsEnabled } from "../outbound-policy";
 import type { Reservation } from "../domain";
 import { buildEmailContent } from "../email/email-layout";
 import { reservationTemplateVariables } from "../email/email-template-catalog";
@@ -28,6 +29,7 @@ export type ReceiptEmailServiceOptions = {
 const defaultMaxRetries = 5;
 
 export async function sendPendingReceiptEmails(repository: ReservationRepository, options: ReceiptEmailServiceOptions = {}): Promise<ReceiptEmailRunResult> {
+  if (!(await notificationEmailsEnabled(repository))) return { checked: 0, pending: 0, sent: 0, skipped: 0, failed: 0, errors: [] };
   const reservations = await repository.listReservations();
   const pending = reservations.filter((reservation) => isReceiptEmailPending(reservation, options.maxRetries, options.now));
   const result: ReceiptEmailRunResult = { checked: reservations.length, pending: pending.length, sent: 0, skipped: 0, failed: 0, errors: [] };
@@ -57,6 +59,7 @@ export async function sendPendingReceiptEmails(repository: ReservationRepository
 }
 
 export async function sendReceiptEmailForReservation(repository: ReservationRepository, reservationId: string, options: ReceiptEmailServiceOptions = {}) {
+  await assertNotificationEmailsEnabled(repository);
   const reservation = await findReservation(repository, reservationId);
   if (!reservation) throw new Error(`Reservation not found: ${reservationId}`);
   if (!reservation.receiptEmailRequestedAt || reservation.receiptEmailSentAt) return reservation;

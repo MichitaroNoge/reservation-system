@@ -1,4 +1,6 @@
 import "server-only";
+import { notificationEmailsEnabled, notificationEmailsDisabledMessage } from "../outbound-policy";
+
 import { availabilityDateError, inquiryMessageText } from "./availability";
 import { ZodError } from "zod";
 import { createHash, randomUUID } from "node:crypto";
@@ -120,11 +122,12 @@ export class InquiryRepository {
             const dateError = input.category === "availability" ? availabilityDateError(input.mealDate) : undefined;
             if (dateError) throw new ZodError([{ code: "custom", path: ["mealDate"], message: dateError }]);
             await consumeDatabaseLimits(repo.db, limits);
-            const [row] = await repo.db.insert(inquiry).values({ ...input, requestHash, firebaseUid: uid, reservationId }).returning();
+            const emailsEnabled = await notificationEmailsEnabled(repo.db);
+            const [row] = await repo.db.insert(inquiry).values({ ...input, requestHash, firebaseUid: uid, reservationId, receiptEmailStatus: emailsEnabled ? "pending" : "not_sent" }).returning();
             const { reservationNumber } = await repo.row(`INQ-${row.inquiryNumber}`);
             const body = [`お問い合わせを受け付けました。`, `問い合わせ番号: INQ-${row.inquiryNumber}`, `受付日時: ${inquiryDate(row.createdAt)}`, reservationNumber ? `予約番号: ${reservationNumber}` : "", `件名: ${row.subject}`, "", inquiryMessageText({ ...row, availability: availabilityDetails(row) })].filter(v => v !== "").join("\n");
-            await repo.db.insert(emailDelivery).values({ deliveryKey: mailKey(row), templateKey: "inquiry_receipt", recipient: row.email, subject: `[INQ-${row.inquiryNumber}] お問い合わせ受付`, body, status: "pending" });
-            await (await import("../mail-dispatch")).enqueueMail(repo.db, { kind: "inquiry", number: `INQ-${row.inquiryNumber}` });
+            await repo.db.insert(emailDelivery).values({ deliveryKey: mailKey(row), templateKey: "inquiry_receipt", recipient: row.email, subject: `[INQ-${row.inquiryNumber}] お問い合わせ受付`, body, status: emailsEnabled ? "pending" : "failed", lastError: emailsEnabled ? null : notificationEmailsDisabledMessage });
+            if (emailsEnabled) await (await import("../mail-dispatch")).enqueueMail(repo.db, { kind: "inquiry", number: `INQ-${row.inquiryNumber}` });
             return `INQ-${row.inquiryNumber}`;
         });
     }
@@ -145,14 +148,15 @@ export class InquiryRepository {
             }
             if (row.revision !== input.revision)
                 throw conflict();
+            const emailsEnabled = await notificationEmailsEnabled(repo.db);
             const pending = await repo.db.select({ id: inquiryReply.id }).from(inquiryReply).where(and(eq(inquiryReply.inquiryId, row.id), sql `${inquiryReply.emailStatus} not in ('sent', 'not_sent')`)).limit(1);
-            if (pending.length)
+            if (emailsEnabled && pending.length)
                 throw new InquiryError("未送信の回答があります。回答履歴から同じ回答を再試行してください。");
-            const [reply] = await repo.db.insert(inquiryReply).values({ inquiryId: row.id, adminFirebaseUid: adminUid, adminLabel, subject: input.subject, body: input.body, requestKey: input.requestKey, requestHash }).returning();
+            const [reply] = await repo.db.insert(inquiryReply).values({ inquiryId: row.id, adminFirebaseUid: adminUid, adminLabel, subject: input.subject, body: input.body, requestKey: input.requestKey, requestHash, emailStatus: emailsEnabled ? "pending" : "not_sent", lastError: emailsEnabled ? null : notificationEmailsDisabledMessage }).returning();
             const body = [`問い合わせ番号: ${number}`, reservationNumber ? `予約番号: ${reservationNumber}` : "", ...(availabilityDetails(row) ? ["", "【お問い合わせの内容】", inquiryMessageText({ ...row, availability: availabilityDetails(row) }), "", "【回答】"] : []), "", reply.body].join("\n");
-            await repo.db.insert(emailDelivery).values({ deliveryKey: mailKey(row, reply), templateKey: "inquiry_reply", recipient: row.email, subject: reply.subject, body, status: "pending" });
+            await repo.db.insert(emailDelivery).values({ deliveryKey: mailKey(row, reply), templateKey: "inquiry_reply", recipient: row.email, subject: reply.subject, body, status: emailsEnabled ? "pending" : "failed", lastError: emailsEnabled ? null : notificationEmailsDisabledMessage });
             await repo.syncAnswerStatus(row);
-            await (await import("../mail-dispatch")).enqueueMail(repo.db, { kind: "inquiry", number, replyId: reply.id });
+            if (emailsEnabled) await (await import("../mail-dispatch")).enqueueMail(repo.db, { kind: "inquiry", number, replyId: reply.id });
             return reply.id;
         });
     }

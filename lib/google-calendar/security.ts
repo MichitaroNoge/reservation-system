@@ -1,8 +1,13 @@
 import "server-only";
+import type { OutboundPolicySource } from "../outbound-policy";
+import { googleCalendarSyncEnabled } from "../outbound-policy";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
 export class CalendarError extends Error {
   constructor(public code: string, public statusCode = 503) { super(code); }
+}
+export async function assertCalendarEnabled(source?: OutboundPolicySource) {
+  if (!await googleCalendarSyncEnabled(source)) throw new CalendarError("integration_disabled", 409);
 }
 export function calendarConfig() {
   const clientId = process.env.GOOGLE_CALENDAR_CLIENT_ID;
@@ -30,6 +35,7 @@ export function decrypt(value: string) {
 export const calendarScope = "https://www.googleapis.com/auth/calendar.app.created";
 export const flowCookie = "admin_calendar_oauth";
 export const calendarMessages: Record<string, string> = {
+  integration_disabled: "Googleカレンダー連携は停止中です。",
   setup_required: "Googleカレンダー連携の初期設定が必要です。設定手順を確認してください。",
   reconnect_required: "Googleとの接続を確認できません。再接続してください。",
   different_account: "現在と同じGoogleアカウントで再接続してください。",

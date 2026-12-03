@@ -16,7 +16,7 @@ async function main() {
   while (!stop.signal.aborted) {
     const results = await Promise.allSettled([
       (await import("../lib/mail-dispatch")).dispatchQueuedMail(repo),
-      process.env.APPROVAL_EMAIL_WORKER_ENABLED === "true" ? sendPendingApprovalEmails(repo) : Promise.resolve(),
+      sendPendingApprovalEmails(repo),
     ]);
     if (results.some(result => result.status === "rejected")) console.error(JSON.stringify({ event: "mail_worker_retry" }));
     if (!stop.signal.aborted) await sleep(30000, undefined, { signal: stop.signal }).catch(() => undefined);

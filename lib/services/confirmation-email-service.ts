@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { assertNotificationEmailsEnabled, notificationEmailsEnabled } from "../outbound-policy";
 import { isConfirmedReservation, type Reservation } from "../domain";
 import { reconcileReservationReadiness } from "./reservation-update-service";
 import { repositoryTransaction } from "../repositories/transaction";
@@ -35,6 +36,7 @@ export async function sendDueConfirmationEmails(
   repository: ReservationRepository,
   options: ConfirmationEmailServiceOptions = {},
 ): Promise<ConfirmationEmailRunResult> {
+  if (!(await notificationEmailsEnabled(repository))) return { checked: 0, due: 0, sent: 0, skipped: 0, failed: 0, errors: [] };
   const now = options.now ?? new Date();
   const daysBefore = options.daysBefore ?? confirmationEmailDaysBefore();
   const candidates = repository.confirmationEmailCandidates ? await repository.confirmationEmailCandidates(now, daysBefore) : null;
@@ -75,6 +77,7 @@ export async function sendConfirmationEmailForReservation(
   reservationId: string,
   options: Omit<ConfirmationEmailServiceOptions, "daysBefore"> = {},
 ) {
+  await assertNotificationEmailsEnabled(repository);
   const now = options.now ?? new Date();
   const found = await findReservation(repository, reservationId);
   if (!found) throw new Error(`Reservation not found: ${reservationId}`);

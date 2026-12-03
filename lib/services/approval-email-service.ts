@@ -1,4 +1,5 @@
 import { RateLimitError } from "../abuse-limits";
+import { assertNotificationEmailsEnabled, notificationEmailsEnabled } from "../outbound-policy";
 import { reservationNotificationSnapshot } from "./reservation-notification-state";
 import type { ApprovalEmailType } from "../domain";
 import { buildEmailContent } from "../email/email-layout";
@@ -14,6 +15,7 @@ type Options = { now?: Date; emailClient?: EmailClient; maxRetries?: number; tim
 const defaultMaxRetries = 5;
 
 export async function requestAndSendApprovalEmail(repository: ReservationRepository, reservationId: string, type: ApprovalEmailType, referenceId?: string, options: Options = {}) {
+  await assertNotificationEmailsEnabled(repository);
   const deliveryKey = approvalEmailDeliveryKey(reservationId, type, referenceId);
   const reservation = await findReservation(repository, reservationId);
   if (!reservation) throw new Error("Reservation not found");
@@ -24,6 +26,7 @@ export async function requestAndSendApprovalEmail(repository: ReservationReposit
 }
 
 export async function sendPendingApprovalEmails(repository: ReservationRepository, options: Options = {}) {
+  if (!(await notificationEmailsEnabled(repository))) return { pending: 0, sent: 0, skipped: 0, failed: 0, errors: [] as { reservationId: string; message: string }[] };
   const maxRetries = options.maxRetries ?? defaultMaxRetries;
   const time = options.now ?? new Date();
   const deliveries = repository.pendingApprovalEmailDeliveries ? await repository.pendingApprovalEmailDeliveries(time, maxRetries) : await repository.listApprovalEmailDeliveries();
@@ -44,6 +47,7 @@ export async function sendPendingApprovalEmails(repository: ReservationRepositor
 }
 
 export async function sendApprovalEmailDelivery(repository: ReservationRepository, deliveryKey: string, options: Options = {}) {
+  await assertNotificationEmailsEnabled(repository);
   const queued = await findApprovalDelivery(repository, deliveryKey);
   if (!queued) throw new Error("Approval email delivery not found");
   // Freeze provider payload before the send transaction. If its final commit fails,

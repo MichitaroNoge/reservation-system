@@ -1,4 +1,5 @@
 import "server-only";
+import { googleCalendarSyncEnabled } from "../outbound-policy";
 import { createHash } from "node:crypto";
 import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import type { ReservationDatabase } from "../repositories/drizzle-reservation-repository";
@@ -21,6 +22,7 @@ export async function calendarTransaction<T>(db: ReservationDatabase, work: (db:
   });
 }
 export async function runCalendarSync(db?: ReservationDatabase, factory: ClientFactory = googleCalendarClient, limit = 5) {
+  if (!(await googleCalendarSyncEnabled(db))) return { processed: 0, failed: 0, disabled: true };
   const database = db ?? await getDatabase();
   let processed = 0, failed = 0, cachedToken: string | undefined, cachedClient: CalendarClient | undefined;
   const cachedFactory: ClientFactory = async token => {

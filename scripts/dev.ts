@@ -7,6 +7,7 @@ import { loadDevelopmentEnvironment } from "./db-environment";
 import { developmentOptions } from "./development-options";
 import { Pool } from "pg";
 import { assertDevelopmentSchema } from "./development-schema";
+import { assertRuntimeRolePrivileges, runtimeRoleQuery, type RuntimeRolePrivileges } from "../lib/db/runtime-role";
 
 async function main() {
   const { target, production, workers, nextArgs } = developmentOptions(process.argv.slice(2));
@@ -17,8 +18,9 @@ async function main() {
   console.log(`Development DB: ${target} / ${url.hostname} / ${url.pathname.slice(1)}. Workers: ${workers ? "enabled" : "disabled"}.`);
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 10000, max: 1 });
   try {
+    if (target === "neon") assertRuntimeRolePrivileges((await pool.query<RuntimeRolePrivileges>(runtimeRoleQuery)).rows[0]);
     await assertDevelopmentSchema(text => pool.query(text)); }
-  catch { throw new Error(target === "neon" ? "Neon開発DBに接続できないか、必要なマイグレーションが未適用です。.env.neonを確認し、npm run db:neon -- checkを実行してください。" : "開発DBに接続できないか、必要なマイグレーションが未適用です。Docker Desktopを起動し、npm run db:up と npm run db:migrate を実行してから再度 npm run dev:local を実行してください。"); }
+  catch { throw new Error(target === "neon" ? "Neon開発DBの接続・アプリ用ロールの権限・マイグレーションを確認してください。.env.neonには管理用でなく制限されたアプリ用接続を設定し、npm run db:neon -- checkを実行してください。" : "開発DBに接続できないか、必要なマイグレーションが未適用です。Docker Desktopを起動し、npm run db:up と npm run db:migrate を実行してから再度 npm run dev:local を実行してください。"); }
   finally { await pool.end(); }
   if (production) Object.assign(process.env, { NODE_ENV: "production" });
   // Pass the checked environment explicitly so .env.local cannot silently switch the database backend.

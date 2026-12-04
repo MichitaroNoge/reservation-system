@@ -34,3 +34,13 @@ export function loadDevelopmentEnvironment(target: "docker" | "neon", env: Datab
   Object.assign(env, selected, { DB_ENV_FILE: file });
   return target === "neon" ? assertNeonDevelopmentDatabase(env) : assertLocalDatabase(env);
 }
+
+/** Maintenance never falls back to the runtime profile, even with DB_ENV_FILE inherited. */
+export function loadNeonMaintenanceEnvironment(env: DatabaseEnvironment = process.env, directory = process.cwd()) {
+  const selected = { ...env, DB_ENV_FILE: env.DB_ADMIN_ENV_FILE || ".env.neon.admin" };
+  let url: URL;
+  try { url = loadDevelopmentEnvironment("neon", selected, directory); }
+  catch { throw new Error("Neon保守用設定を読み込めません。.env.neon.admin.exampleを参考に.env.neon.adminを設定してください。アプリ用接続には戻しません。"); }
+  Object.assign(env, selected);
+  return url;
+}

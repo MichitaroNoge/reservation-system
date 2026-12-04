@@ -15,6 +15,7 @@ dataconnect/.dataconnect/
 
 !.env.cloud.example
 !.env.neon.example
+!.env.neon.admin.example
 
 # Local review capture contains the signed-in administrator identity.
 /docs/review-artifacts/email-preview.png

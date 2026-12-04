@@ -3,13 +3,32 @@ import { test } from "node:test";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { loadDevelopmentEnvironment } from "../scripts/db-environment";
+import { loadDevelopmentEnvironment, loadNeonMaintenanceEnvironment } from "../scripts/db-environment";
 import { developmentOptions } from "../scripts/development-options";
 import { assertNeonMigrationHistory, neonDatabaseCommand } from "../scripts/neon-db-safety";
 
 const docker = "DB_PROVIDER=drizzle\nAPP_ENV=development\nDATABASE_URL=postgresql://dev:local@127.0.0.1:5433/reservation_system_dev\n";
 const neonUrl = "postgresql://dev:fixture@ep-example-123.ap-southeast-1.aws.neon.tech/reservation_system_dev?sslmode=verify-full";
 const neon = `DB_PROVIDER=drizzle\nDB_TARGET=neon\nAPP_ENV=development\nDATABASE_URL=${neonUrl}\n`;
+
+test("Neon maintenance uses its own explicit profile and never falls back to application credentials", () => {
+  const directory = mkdtempSync(join(tmpdir(), "reservation-maintenance-profile-"));
+  try {
+    writeFileSync(join(directory, ".env.neon"), neon);
+    const env: Record<string, string | undefined> = { DB_ENV_FILE: ".env.neon", DATABASE_URL: "keep-runtime", RESEND_API_KEY: "keep-mail" };
+    assert.throws(() => loadNeonMaintenanceEnvironment(env, directory), /env.neon.admin/);
+    assert.equal(env.DATABASE_URL, "keep-runtime");
+    const admin = neon.replace("//dev:", "//owner:");
+    writeFileSync(join(directory, ".env.neon.admin"), admin);
+    loadNeonMaintenanceEnvironment(env, directory);
+    assert.equal(new URL(env.DATABASE_URL!).username, "owner");
+    assert.equal(env.DB_ENV_FILE, resolve(directory, ".env.neon.admin"));
+    assert.equal(env.RESEND_API_KEY, "keep-mail");
+    assert.equal(loadDevelopmentEnvironment("neon", {}, directory).username, "dev");
+    writeFileSync(join(directory, "custom-admin"), admin.replace("//owner:", "//migrator:"));
+    assert.equal(loadNeonMaintenanceEnvironment({ DB_ADMIN_ENV_FILE: "custom-admin" }, directory).username, "migrator");
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
 
 test("explicit DB profiles override stale shell settings without changing auth or the other profile", () => {
   const directory = mkdtempSync(join(tmpdir(), "reservation-db-profile-"));

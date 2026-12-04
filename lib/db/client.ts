@@ -2,6 +2,7 @@ import "server-only";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { databaseConnection } from "./environment";
+import { assertRuntimeRolePrivileges, isNeonConnection, runtimeRoleQuery, type RuntimeRolePrivileges } from "./runtime-role";
 import * as schema from "./schema";
 
 type DatabaseConnection = Awaited<ReturnType<typeof createDatabase>>;
@@ -22,6 +23,10 @@ async function createDatabase() {
   } else options = { connectionString: config.connectionString, max: process.env.DB_TARGET === "neon" ? 2 : 10 };
   const pool = new Pool({ ...options, connectionTimeoutMillis: 10000, idleTimeoutMillis: 30000 });
   pool.on("error", () => console.error("Idle PostgreSQL connection failed."));
+  if (config.kind === "url" && isNeonConnection(config.connectionString)) {
+    try { assertRuntimeRolePrivileges((await pool.query<RuntimeRolePrivileges>(runtimeRoleQuery)).rows[0]); }
+    catch (error) { await pool.end(); throw error; }
+  }
   return { pool, db: drizzle(pool, { schema }), connector };
 }
 export async function getDatabase() {

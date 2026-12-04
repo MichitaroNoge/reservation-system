@@ -16,6 +16,7 @@ test("admin and customer APIs enable revocation checks and reject revoked/disabl
   const app = getApps()[0] ?? initializeApp({ projectId: "security-tests" });
   let failure = "";
   const flags: unknown[] = [];
+  const current = mock.method(getAuth(app), "getUser", async () => ({ disabled: false, customClaims: { admin: true } }));
   const verifier = mock.method(getAuth(app), "verifyIdToken", async (_value: string, checkRevoked?: boolean) => {
     flags.push(checkRevoked);
     if (failure && checkRevoked) throw Object.assign(new Error("session rejected"), { code: failure });
@@ -28,7 +29,7 @@ test("admin and customer APIs enable revocation checks and reject revoked/disabl
       await assert.rejects(requireFirebaseUser(request()), isAuthError(401));
     }
     assert.deepEqual(flags, Array(6).fill(true));
-  } finally { verifier.mock.restore(); }
+  } finally { current.mock.restore(); verifier.mock.restore(); }
 });
 
 test("recent authentication checks auth_time, including its boundary, rather than token refresh time", () => {

@@ -44,6 +44,7 @@ test("requireAdmin rejects an unverified allow-listed Firebase user with 403", a
   const app = getApps()[0] ?? initializeApp({ projectId: "authorization-test-project" });
   let decoded = token({ email_verified: false });
   const verifier = mock.method(getAuth(app), "verifyIdToken", async () => decoded);
+  const current = mock.method(getAuth(app), "getUser", async () => ({ disabled: false, email: decoded.email, emailVerified: decoded.email_verified, customClaims: { admin: decoded.admin, role: decoded.role } }));
   const request = new Request("http://localhost/api/auth/session", { headers: { authorization: "Bearer test-token" } });
   try {
     await assert.rejects(requireAdmin(request), (error: unknown) => error instanceof ApiAuthError && error.statusCode === 403);
@@ -53,7 +54,7 @@ test("requireAdmin rejects an unverified allow-listed Firebase user with 403", a
     await assert.rejects(requireAdmin(request), (error: unknown) => error instanceof ApiAuthError && error.statusCode === 403);
     decoded = token({ email_verified: false, admin: true });
     assert.equal((await requireAdmin(request)).uid, decoded.uid);
-  } finally { verifier.mock.restore(); }
+  } finally { current.mock.restore(); verifier.mock.restore(); }
 });
 
 test("requireAdmin still rejects missing and invalid tokens with 401", async () => {

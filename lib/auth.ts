@@ -2,6 +2,7 @@ import { limitAuthenticatedMutation } from "./abuse-limits";
 import { cert, getApps, initializeApp, type AppOptions } from "firebase-admin/app";
 import { getAuth, type DecodedIdToken } from "firebase-admin/auth";
 import { isGoogleCustomerSessionCurrent } from "./google-auth";
+import { hasCurrentAdminAccess } from "./admin-access";
 
 export class ApiAuthError extends Error {
   constructor(message: string, public readonly statusCode: 401 | 403) {
@@ -19,6 +20,14 @@ export async function requireAdmin(request: Request) {
   try { decoded = await auth.verifyIdToken(token, true); }
   catch { throw new ApiAuthError("Invalid authentication token.", 401); }
   if (!isAdminToken(decoded)) throw new ApiAuthError("Admin permission required.", 403);
+  // Claim removal takes effect even if refresh-token revocation is temporarily unavailable.
+  let current;
+  try { current = await auth.getUser(decoded.uid); }
+  catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "auth/user-not-found") throw new ApiAuthError("Invalid authentication token.", 401);
+    throw Object.assign(new Error("現在の管理者権限を確認できませんでした。時間をおいて再度お試しください。"), { statusCode: 503 });
+  }
+  if (!hasCurrentAdminAccess(current)) throw new ApiAuthError("Admin permission required.", 403);
   await limitAuthenticatedMutation(request, decoded.uid);
   return decoded;
 }

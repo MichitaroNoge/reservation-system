@@ -241,7 +241,7 @@ test("admin creation APIs validate existing Firebase UID/email and share normali
   const auth = getAuth(getFirebaseAdminApp());
   const current = mock.method(auth, "getUser", async (uid: string) => {
     if (uid === "missing-admin-identity") throw Object.assign(new Error("missing"), { code: "auth/user-not-found" });
-    return { uid, email: "admin-create@example.test", disabled: false };
+    return { uid, email: "admin-create@example.test", disabled: false, customClaims: { admin: uid === "calendar-test-user" } };
   });
   try {
     const currentApi = await import("../../app/api/accounts/route");

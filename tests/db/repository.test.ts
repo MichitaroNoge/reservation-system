@@ -35,6 +35,7 @@ test("Docker and Neon startup checks accept the fully migrated application schem
   await assertDevelopmentSchema(text => db.execute<{ ready?: boolean; enumlabel?: string }>(sql.raw(text)));
 });
 before(async()=>{
+  mock.method(getAuth(getFirebaseAdminApp()), "getUser", async (uid: string) => ({ uid, disabled: false, customClaims: { admin: true } }));
   if(process.env.DB_TEST_DRIVER === "postgres") {
     if (process.env.DB_TEST_RESET_CONFIRM !== "reservation_system_test") throw new Error("Run test:db:postgres with the explicit local test database confirmation.");
     const url=process.env.TEST_DATABASE_URL;
@@ -394,7 +395,7 @@ test("authenticated profile API saves to PostgreSQL without depending on Firesto
   let signalDeletionStarted: (() => void) | null = null;
   const token = mock.method(auth, "verifyIdToken", async () => ({ uid, email, email_verified: verified, admin, auth_time: authenticatedAt }));
   const deleteUser = mock.method(auth, "deleteUser", async () => { signalDeletionStarted?.(); if (deletionGate) await deletionGate; if (deletionError) throw deletionError; });
-  const getUser = mock.method(auth, "getUser", async () => { if (lookupError) throw lookupError; return { uid, email, emailVerified: verified, disabled: false }; });
+  const getUser = mock.method(auth, "getUser", async () => { if (lookupError) throw lookupError; return { uid, email, emailVerified: verified, disabled: false, customClaims: { admin } }; });
   const firestore = mock.method(getFirestore(getFirebaseAdminApp()), "runTransaction", async () => { throw new Error("Firestore must not be called in PostgreSQL mode"); });
   try {
     const { POST, DELETE } = await import("../../app/api/accounts/me/route");

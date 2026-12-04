@@ -46,10 +46,11 @@ export async function createCalendarFixture(options: { logger?: Logger } = {}) {
     if (!["calendar-test-admin", "calendar-test-member"].includes(value)) throw new Error("Invalid test token");
     return { uid: "calendar-test-user", admin: value === "calendar-test-admin", email_verified: true };
   });
+  const current = mock.method(getAuth(getFirebaseAdminApp()), "getUser", async (uid: string) => ({ uid, disabled: false, emailVerified: true, customClaims: { admin: true } }));
   await db.insert(schema.outboundSettings).values({ settingKey: "default", notificationEmailsEnabled: true, googleCalendarSyncEnabled: true });
   const repo = new DrizzleReservationRepository(db);
   await repo.createMenu({ name: "検証メニュー", description: "", price: 1000, duration: "60分", displayOrder: 1 });
   await repo.createStore({ name: "検証店舗", displayOrder: 1 });
   await repo.saveSystemSettings({ acceptanceCapacity: 100, reservationLeadDays: 3, blockedPeriods: [] });
-  return { repo, close: async () => { token.mock.restore(); await closeDatabase(); } };
+  return { repo, close: async () => { current.mock.restore(); token.mock.restore(); await closeDatabase(); } };
 }

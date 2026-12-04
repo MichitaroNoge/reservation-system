@@ -48,7 +48,7 @@ npm run test:auth
 | `npm run lint` | app・components・lib・scripts・testsと設定ファイル。警告も失敗として扱う |
 | `npm test` | テスト用tsconfigでコンパイルし、現在の`tests/*.test.ts`に対応するJSだけをNode test runnerで実行。削除済みテストの古い生成物を実行しない |
 | `npm run test:db` | 現在の`tests/db/*.test.ts`を自動列挙し、独立した一時PGliteで直列実行。既存の開発DB・Docker・クラウドは使用しない |
-| `npm run build:check` | ダミー設定で既存の`npm run build`を呼び出し、専用の`.next-check`へ本番ビルドの検証結果を出力 |
+| `npm run build:check` | ダミー設定で`.next-check`へ本番ビルド後、127.0.0.1の一時ポートで起動し、認証APIの読み込みとエラー応答を確認 |
 | `npm run verify` | 上記5段階の統合実行 |
 | `npm run test:auth` | demoプロジェクトのAuthエミュレーターを起動し、実Firebase SDKによる契約テストを実行して停止。ホスト127.0.0.1、ポート9099・4400・4500 |
 | `npm run test:auth:contract` | 既に起動した専用エミュレーター内で使う内部コマンド。通常は`test:auth`を使う。テスト冒頭でローカル接続先を検査する |
@@ -59,7 +59,9 @@ npm run test:auth
 
 通常テスト・PGliteのDBテスト・検証ビルドの子プロセスでは、実メール・OAuth・サービスアカウント・Cloud SQL設定を除去／無効化し、DB接続先とFirebaseプロジェクトを検証用に固定する。親のシェル環境や環境ファイルは書き換えない。DBドライバーはPGliteに固定し、既存の`DB_TEST_DRIVER=postgres`や初期化の確認値を引き継がない。
 
-`.next-check`の生成物はダミーのFirebase設定を含む検証専用で、配布しない。開発用`.next-dev`、通常ビルド`.next`と区別する。検証コマンドはアプリサーバー・メールワーカー・カレンダーワーカーを起動しない。`dev:local`／`start:local`はワーカーを起動するため、テスト用コマンドの代用にしない。
+`.next-check`の生成物はダミーのFirebase設定を含む検証専用で、配布しない。開発用`.next-dev`、通常ビルド`.next`と区別する。`build:check`はビルド成功後に一時HTTPサーバーだけを起動し、終了時に停止する。メール・カレンダーワーカーや通常の開発サーバーは起動しない。`dev:local`／`start:local`はワーカーを起動するため、テスト用コマンドの代用にしない。
+
+2026-12-04追加: `build:check`の起動確認では`--no-experimental-require-module`を指定し、ローカルのNode.jsが`require(esm)`に対応していても、Vercelの読み込みフックで発生する`ERR_REQUIRE_ESM`を検出する。未認証の`/api/auth/session`と`/api/accounts/me?contacts=1`がJSONの401、不正なmodeの`/api/auth/google/challenge`がJSONの400を返すことを確認する。ダミー環境を使用し、DBアクセス・Firebaseへの認証要求・Google API・メール送信に進む前の応答だけを検証する。
 
 ## 検証範囲
 

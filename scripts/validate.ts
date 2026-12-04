@@ -33,6 +33,11 @@ function main() {
   const result = spawnSync(process.execPath, args, { stdio: "inherit", env });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
+  if (mode === "build" && result.status === 0) {
+    const runtime = spawnSync(process.execPath, ["--import", "tsx", "scripts/check-built-runtime.ts"], { stdio: "inherit", env });
+    if (runtime.error) throw runtime.error;
+    process.exitCode = runtime.status ?? 1;
+  }
 }
 try { main(); } catch (error) {
   console.error(error instanceof Error ? error.message : "Validation failed.");

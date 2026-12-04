@@ -6,15 +6,17 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import * as schema from "../lib/db/schema";
 import { seedDatabase } from "../lib/db/seed";
-import { loadDevelopmentEnvironment } from "./db-environment";
+import { loadDevelopmentEnvironment, loadNeonMaintenanceEnvironment } from "./db-environment";
 import { assertDevelopmentSchema } from "./development-schema";
+import { assertRuntimeRolePrivileges, runtimeRoleQuery, type RuntimeRolePrivileges } from "../lib/db/runtime-role";
 import { assertNeonMigrationHistory, neonDatabaseCommand } from "./neon-db-safety";
 
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: { confirm: { type: "string" } } });
   if (positionals.length > 1) throw new Error("Specify one Neon command: check, migrate, seed.");
-  const url = loadDevelopmentEnvironment("neon");
   const command = positionals[0] ?? "check";
+  if (!["check", "migrate", "seed"].includes(command)) throw new Error("Specify check, migrate or seed.");
+  const url = command === "check" ? loadDevelopmentEnvironment("neon") : loadNeonMaintenanceEnvironment();
   const target = neonDatabaseCommand(command, values.confirm, url);
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1, connectionTimeoutMillis: 10000, options: "-c statement_timeout=60000 -c lock_timeout=10000" });
   try {
@@ -26,6 +28,7 @@ async function main() {
       if (command === "check") {
         await client.query("BEGIN READ ONLY");
         try {
+          assertRuntimeRolePrivileges((await client.query<RuntimeRolePrivileges>(runtimeRoleQuery)).rows[0]);
           await assertDevelopmentSchema(text => client.query(text));
           const size = await client.query("select pg_database_size(current_database())::text as bytes");
           console.log(`Neon check: ${target}; database size ${size.rows[0].bytes} bytes.`);

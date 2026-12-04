@@ -20,6 +20,7 @@
     "dev:neon": "tsx scripts/dev.ts --database=neon",
     "start:neon": "tsx scripts/dev.ts --database=neon --production",
     "db:neon": "tsx scripts/neon-db.ts",
+    "db:neon:setup-role": "tsx scripts/setup-neon-runtime-role.ts",
     "approval-email:worker": "node --conditions=react-server --import tsx scripts/approval-email-worker.ts",
     "calendar:worker": "node --conditions=react-server --import tsx scripts/google-calendar-worker.ts",
     "db:up": "tsx scripts/db.ts up",

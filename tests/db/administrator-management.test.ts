@@ -5,15 +5,13 @@ import { createCalendarFixture } from "./calendar-fixture";
 import { getFirebaseAdminApp } from "../../lib/auth";
 import { GET, PUT } from "../../app/api/admin/administrators/route";
 import { POST } from "../../app/api/admin/administrators/lookup/route";
-import { getDatabase } from "../../lib/db/client";
-import { accountDeletion } from "../../lib/db/schema";
 import { withAdministratorLock } from "../../lib/db/administrator-lock";
 import { changeAdministrator, type AdministratorAuth } from "../../lib/services/administrator-service";
 import type { DecodedIdToken } from "firebase-admin/auth";
 
 test("administrator routes protect listing/lookup/mutations, validate confirmation, preserve claims, and block account deletion", async () => {
-  const fixture = await createCalendarFixture(), auth = getAuth(getFirebaseAdminApp()), db = await getDatabase();
-  const users = new Map<string, UserRecord>(["actor", "target", "member"].map(uid => [uid, { uid, email: `${uid}@example.test`, emailVerified: true, disabled: false, providerData: [{ providerId: "password" }], customClaims: uid === "actor" ? { admin: true } : { customerGoogleVersion: "retained" } } as unknown as UserRecord]));
+  const fixture = await createCalendarFixture(), auth = getAuth(getFirebaseAdminApp());
+  const users = new Map<string, UserRecord>(["actor", "target", "member"].map(uid => [uid, { uid, email: `${uid}@example.test`, emailVerified: true, disabled: false, providerData: [{ providerId: "password" }], customClaims: uid === "actor" ? { admin: true } : { admin: uid === "target", customerGoogleVersion: "retained" } } as unknown as UserRecord]));
   const patches = [
     mock.method(auth, "verifyIdToken", async (value: string) => { if (value === "invalid") throw new Error("invalid"); return { uid: value, admin: value !== "member", auth_time: Math.floor(Date.now() / 1000), firebase: { sign_in_provider: "password" } }; }),
     mock.method(auth, "getUser", async (uid: string) => users.get(uid)!),
@@ -23,7 +21,7 @@ test("administrator routes protect listing/lookup/mutations, validate confirmati
     mock.method(auth, "revokeRefreshTokens", async () => {}),
   ];
   const request = (method: string, body?: object, token = "actor", origin = "http://localhost", query = "") => new Request(`http://localhost/api/admin/administrators${query}`, { method, headers: { origin, "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
-  const input = { uid: "target", email: "target@example.test", action: "grant", confirmed: true };
+  const input = { uid: "target", email: "target@example.test", action: "revoke", confirmed: true };
   try {
     for (const [token, status] of [["", 401], ["invalid", 401], ["member", 403]] as const) {
       assert.equal((await GET(request("GET", undefined, token))).status, status);
@@ -31,19 +29,16 @@ test("administrator routes protect listing/lookup/mutations, validate confirmati
       assert.equal((await PUT(request("PUT", input, token))).status, status);
     }
     const list = await GET(request("GET")); assert.equal(list.status, 200); assert.match(list.headers.get("cache-control")!, /no-store/);
-    const page = await list.json(); assert.equal(page.users.length, 1); assert.equal(page.users[0].self, true); assert.equal(page.nextPageToken, "next-page"); assert.doesNotMatch(JSON.stringify(page), /customClaims|retained|passwordHash/);
+    const page = await list.json(); assert.equal(page.users.length, 2); assert.equal(page.users[0].self, true); assert.equal(page.nextPageToken, "next-page"); assert.doesNotMatch(JSON.stringify(page), /customClaims|retained|passwordHash/);
     assert.equal((await GET(request("GET", undefined, "actor", "http://localhost", "?pageToken=next-page"))).status, 200);
     assert.equal((await GET(request("GET", undefined, "actor", "http://localhost", "?unsupported=yes"))).status, 400);
-    assert.equal((await POST(request("POST", { email: input.email }))).status, 200);
-    assert.equal((await POST(request("POST", { email: "missing@example.test" }))).status, 404);
-    assert.equal((await POST(request("POST", { email: "invalid" }))).status, 400);
+    assert.equal((await POST(request("POST", { email: input.email }))).status, 410);
+    assert.equal((await POST(request("POST", { email: "missing@example.test" }))).status, 410);
+    assert.equal((await POST(request("POST", { email: "invalid" }))).status, 410);
     assert.equal((await POST(request("POST", { email: input.email }, "actor", "https://foreign.test"))).status, 403);
     for (const invalid of [{ ...input, confirmed: false }, { ...input, action: "owner" }, { ...input, admin: true }, { ...input, uid: "" }]) assert.equal((await PUT(request("PUT", invalid))).status, 400);
     assert.equal((await PUT(request("PUT", input, "actor", "https://foreign.test"))).status, 403);
-    await db.insert(accountDeletion).values({ firebaseUid: "target" });
-    assert.equal((await PUT(request("PUT", input))).status, 409);
-    await db.delete(accountDeletion);
-    const granted = await PUT(request("PUT", input)); assert.equal(granted.status, 200); assert.equal((await granted.json()).user.admin, true);
+    assert.equal((await PUT(request("PUT", { ...input, action: "grant" }))).status, 400);
     const revoked = await PUT(request("PUT", { ...input, action: "revoke" })); assert.equal(revoked.status, 200); assert.equal((await revoked.json()).user.admin, false);
     assert.deepEqual(users.get("target")?.customClaims, { customerGoogleVersion: "retained" });
     // A waiting former admin cannot remove the surviving actor, even using a previously valid token.

@@ -1,17 +1,12 @@
-import { z } from "zod";
-import { getAuth } from "firebase-admin/auth";
-import { getFirebaseAdminApp, requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/api-validation";
-import { findAdministrator } from "@/lib/services/administrator-service";
-import { json, readBody, sameOrigin } from "@/lib/inquiries/http";
+import { json, sameOrigin } from "@/lib/inquiries/http";
 export const runtime = "nodejs";
-const input = z.object({ email: z.string().trim().max(254).pipe(z.email()) }).strict();
 export async function POST(request: Request) {
   try {
-    const actor = await requireAdmin(request);
+    await requireAdmin(request);
     sameOrigin(request);
-    const { email } = input.parse(await readBody(request));
-    return json({ user: await findAdministrator(getAuth(getFirebaseAdminApp()), email, actor.uid) });
+    return json({ error: "管理者の追加は招待方式に変更されました。画面を再読み込みしてください。" }, 410);
   } catch (error) {
     const response = apiErrorResponse(error);
     response.headers.set("Cache-Control", "private, no-store");

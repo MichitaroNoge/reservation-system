@@ -8,6 +8,7 @@ export async function assertDevelopmentSchema(query: (text: string) => Promise<{
     "select revision, notification_emails_enabled, google_calendar_sync_enabled from outbound_settings limit 0",
     "select bucket_key from abuse_limit limit 0",
     "select firebase_uid from account_deletion limit 0",
+    "select token_hash, revision, cleanup_pending from administrator_invitation limit 0",
     "select request_key from reservation_submission limit 0",
     "select id, meal_date, meal_start_time, people from inquiry limit 0",
     "select id, resolution from inquiry_reply limit 0",

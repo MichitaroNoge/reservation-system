@@ -32,7 +32,7 @@ const iso = (value: string | null) => value ? new Date(value).toISOString() : nu
 const profile = (input: SaveAccountInput) => ({ name: input.name, email: normalizeLoginEmail(input.contact), phone: input.phone ?? null, address: input.address ?? null, accountType: input.accountType ?? "individual", companyBranchName: input.companyBranchName ?? null, contactPersonName: input.contactPersonName ?? null });
 const accountModel = (raw: typeof s.account.$inferSelect): Account => ({ id: raw.id, firebaseUid: raw.firebaseUid, name: raw.name, contact: raw.email, phone: raw.phone ?? undefined, address: raw.address ?? undefined, accountType: raw.accountType as Account["accountType"], companyBranchName: raw.companyBranchName ?? undefined, contactPersonName: raw.contactPersonName ?? undefined, active: raw.active });
 const contactModel = (raw: typeof s.accountContactEmail.$inferSelect): AccountContactEmail => ({ ...raw, verifiedAt: iso(raw.verifiedAt), verificationExpiresAt: iso(raw.verificationExpiresAt)!, createdAt: iso(raw.createdAt)!, verificationTokenHash: raw.verificationTokenHash });
-const menuModel = (raw: typeof s.menu.$inferSelect): Menu => ({ id: raw.id, name: raw.name, description: raw.description ?? "", price: raw.standardPrice, duration: raw.durationMinutes === 0 ? "来店後" : `${raw.durationMinutes}分`, displayOrder: raw.displayOrder, active: raw.active });
+const menuModel = (raw: typeof s.menu.$inferSelect): Menu => ({ id: raw.id, name: raw.name, category: raw.category, description: raw.description ?? "", price: raw.standardPrice, duration: raw.durationMinutes === 0 ? "来店後" : `${raw.durationMinutes}分`, displayOrder: raw.displayOrder, active: raw.active });
 const storeModel = (raw: typeof s.store.$inferSelect): Store => ({ id: raw.id, name: raw.name, displayOrder: raw.displayOrder, capacity: raw.capacity });
 function sorted<T extends { displayOrder: number; name: string }>(items: T[]) { return items.sort((a,b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, "ja-JP", { numeric: true })); }
 
@@ -650,7 +650,7 @@ function reservationModel(raw: RawReservation): Reservation {
   };
 }
 function menuValues(input: SaveMenuInput) {
-  return { name: input.name, description: input.description, standardPrice: input.price, durationMinutes: input.duration === "来店後" ? 0 : Number(input.duration.match(/\d+/)?.[0] ?? 0), displayOrder: input.displayOrder };
+  return { name: input.name, category: input.category ?? "uncategorized", description: input.description, standardPrice: input.price, durationMinutes: input.duration === "来店後" ? 0 : Number(input.duration.match(/\d+/)?.[0] ?? 0), displayOrder: input.displayOrder };
 }
 function templateModel(raw: typeof s.emailTemplate.$inferSelect): EmailTemplate {
   return { ...raw, createdAt: iso(raw.createdAt)!, updatedAt: iso(raw.updatedAt)! };

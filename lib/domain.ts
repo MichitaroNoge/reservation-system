@@ -232,7 +232,7 @@ export function duplicateAssignmentStores(assignments: readonly StoreAssignment[
 }
 export type Store = { id?:string; name:string; displayOrder:number; capacity?:number|null };
 export type SaveStoreInput = Store;
-export type Menu = { id?:string; name:string; description:string; price:number; duration:string; displayOrder:number; active?:boolean };
+export type Menu = { id?:string; name:string; description:string; price:number; duration:string; displayOrder:number; active?:boolean; category?:import("./menu-categories").MenuCategory };
 export type SaveMenuInput = Menu;
 
 export type CreateReservationInput = {

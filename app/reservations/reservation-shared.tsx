@@ -14,7 +14,8 @@ import {
   type Dispatch,
   type SetStateAction
 } from "react";
-import { Icon } from "./components/common";
+import { Check } from "lucide-react";
+import { groupMenusByCategory } from "@/lib/menu-categories";
 import { FieldRequirement } from "@/components/ui/field-requirement";
 import {
   STATUS,
@@ -100,6 +101,8 @@ function MenuPicker({
   error?: string;
   onRetry?: () => void;
 }) {
+  const categoryId = useId();
+  const groups = groupMenusByCategory(menuCatalog);
   const toggle = (name: string) => {
     if (name === VISIT_MENU_NAME) {
       onChange(selected.includes(name) ? [] : [name]);
@@ -117,26 +120,22 @@ function MenuPicker({
   return (
     <fieldset className="mt-5 min-w-0">
       <legend className="mb-3 text-sm font-medium">メニュー<FieldRequirement required={false} /><span className="ml-2 text-xs font-normal text-muted-foreground">複数選択可</span></legend>
-      {loading ? <p role="status" className="py-4 text-sm text-muted-foreground">メニューを読み込み中…</p> : error ? <div role="alert" className="flex flex-wrap items-center gap-3 py-3 text-sm text-destructive"><p>{error}</p>{onRetry && <Button type="button" variant="outline" onClick={onRetry}>再読み込み</Button>}</div> : menuCatalog.length === 0 ? <p role="status" className="py-4 text-sm text-muted-foreground">現在選択できるメニューはありません。メニュー未確定のままお進みいただけます。</p> : <div className="menu-check-grid">
-      {menuCatalog.map((menu) => (
-        <button
-          type="button"
-          key={menu.name}
-          aria-pressed={selected.includes(menu.name)}
-          className={selected.includes(menu.name) ? "selected" : ""}
-          onClick={() => toggle(menu.name)}
-        >
-          <span>{selected.includes(menu.name) && <Icon name="check" />}</span>
-          <h3>{menu.name}</h3>
-          <p>{menu.description}</p>
-          <div>
-            <strong>
-              {"¥"}
-              {menu.price.toLocaleString()}
-            </strong>
-          </div>
-        </button>
-      ))}
+      {loading ? <p role="status" className="py-4 text-sm text-muted-foreground">メニューを読み込み中…</p> : error ? <div role="alert" className="flex flex-wrap items-center gap-3 py-3 text-sm text-destructive"><p>{error}</p>{onRetry && <Button type="button" variant="outline" onClick={onRetry}>再読み込み</Button>}</div> : menuCatalog.length === 0 ? <p role="status" className="py-4 text-sm text-muted-foreground">現在選択できるメニューはありません。メニュー未確定のままお進みいただけます。</p> : <div className="grid gap-6">
+      {groups.map(group => <section key={group.category} aria-labelledby={`${categoryId}-${group.category}`} className="min-w-0">
+        <h3 id={`${categoryId}-${group.category}`} className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border pb-2 text-sm font-semibold">
+          {group.label}<span className="text-xs font-normal text-muted-foreground">{group.menus.length}件・選択中 {group.menus.filter(menu => selected.includes(menu.name)).length}件</span>
+        </h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {group.menus.map(menu => {
+            const checked = selected.includes(menu.name);
+            return <Button type="button" variant="outline" key={menu.name} aria-pressed={checked} onClick={() => toggle(menu.name)} className={`h-auto min-h-28 min-w-0 flex-col items-stretch justify-start gap-2 whitespace-normal rounded-lg p-4 text-left ${checked ? "border-primary bg-accent text-accent-foreground ring-1 ring-primary" : ""}`}>
+              <span className="flex items-start justify-between gap-3"><strong className="break-words text-sm">{menu.name}</strong><span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded border ${checked ? "border-primary bg-primary text-primary-foreground" : "border-input"}`}>{checked && <Check className="size-4" />}</span></span>
+              {menu.description && <span className="break-words text-xs font-normal leading-relaxed text-muted-foreground">{menu.description}</span>}
+              <strong className="mt-auto text-sm">¥{menu.price.toLocaleString()}</strong>
+            </Button>;
+          })}
+        </div>
+      </section>)}
     </div>}
     </fieldset>
   );

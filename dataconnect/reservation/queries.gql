@@ -119,10 +119,10 @@ query GetStoreByName($name: String!) @auth(level: PUBLIC, insecureReason: "Store
 query GetStoreById($id: UUID!) @auth(level: NO_ACCESS) { store(key: {id: $id}) { id name displayOrder active } }
 
 query ListMenus @auth(level: PUBLIC, insecureReason: "Menus are public booking data.") {
-  menus(where: {active: {eq: true}}, orderBy: {displayOrder: ASC}) { id name description standardPrice durationMinutes displayOrder active }
+  menus(where: {active: {eq: true}}, orderBy: {displayOrder: ASC}) { id name category description standardPrice durationMinutes displayOrder active }
 }
-query ListInactiveMenus @auth(level: NO_ACCESS) { menus(where: {active: {eq: false}}, orderBy: {updatedAt: DESC}) { id name description standardPrice durationMinutes displayOrder active } }
-query GetMenuByName($name: String!) @auth(level: PUBLIC, insecureReason: "Menus are public booking data.") { menus(where: {name: {eq: $name}}, limit: 1) { id name description standardPrice durationMinutes displayOrder active } }
+query ListInactiveMenus @auth(level: NO_ACCESS) { menus(where: {active: {eq: false}}, orderBy: {updatedAt: DESC}) { id name category description standardPrice durationMinutes displayOrder active } }
+query GetMenuByName($name: String!) @auth(level: PUBLIC, insecureReason: "Menus are public booking data.") { menus(where: {name: {eq: $name}}, limit: 1) { id name category description standardPrice durationMinutes displayOrder active } }
 
 query ListBillingRecords @auth(level: NO_ACCESS) {
   billings(orderBy: {billingDate: DESC}) {

@@ -2051,6 +2051,7 @@ export interface ListMenusData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -2128,6 +2129,7 @@ export interface ListInactiveMenusData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -2211,6 +2213,7 @@ export interface GetMenuByNameData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -5559,6 +5562,7 @@ The `CreateMenu` Mutation requires an argument of type `CreateMenuVariables`, wh
 ```javascript
 export interface CreateMenuVariables {
   name: string;
+  category?: string;
   description?: string | null;
   standardPrice: number;
   durationMinutes: number;
@@ -5614,6 +5618,7 @@ export default function CreateMenuComponent() {
   // The `useCreateMenu` Mutation requires an argument of type `CreateMenuVariables`:
   const createMenuVars: CreateMenuVariables = {
     name: ..., 
+    category: ..., // optional
     description: ..., // optional
     standardPrice: ..., 
     durationMinutes: ..., 
@@ -5622,7 +5627,7 @@ export default function CreateMenuComponent() {
   };
   mutation.mutate(createMenuVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ name: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
+  mutation.mutate({ name: ..., category: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -5664,6 +5669,7 @@ The `UpdateMenu` Mutation requires an argument of type `UpdateMenuVariables`, wh
 export interface UpdateMenuVariables {
   id: UUIDString;
   name: string;
+  category?: string;
   description?: string | null;
   standardPrice: number;
   durationMinutes: number;
@@ -5720,6 +5726,7 @@ export default function UpdateMenuComponent() {
   const updateMenuVars: UpdateMenuVariables = {
     id: ..., 
     name: ..., 
+    category: ..., // optional
     description: ..., // optional
     standardPrice: ..., 
     durationMinutes: ..., 
@@ -5728,7 +5735,7 @@ export default function UpdateMenuComponent() {
   };
   mutation.mutate(updateMenuVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ id: ..., name: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
+  mutation.mutate({ id: ..., name: ..., category: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {

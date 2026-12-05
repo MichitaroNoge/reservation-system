@@ -25,7 +25,7 @@ export async function seedDatabase(db: ReservationDatabase, firebaseUid?: string
     for (const menu of seedMenus) {
       const existing = await tx.query.menu.findFirst({ where: eq(s.menu.name, menu.name) });
       const id = existing?.id ?? seedId(`menu:${menu.name}`);
-      if (!existing) await tx.insert(s.menu).values({ id, name: menu.name, description: menu.description, standardPrice: menu.price, durationMinutes: Number(menu.duration.match(/\d+/)?.[0] ?? 0), displayOrder: menu.displayOrder }).onConflictDoNothing();
+      if (!existing) await tx.insert(s.menu).values({ id, name: menu.name, category: menu.category ?? "uncategorized", description: menu.description, standardPrice: menu.price, durationMinutes: Number(menu.duration.match(/\d+/)?.[0] ?? 0), displayOrder: menu.displayOrder }).onConflictDoNothing();
       menuIds.set(menu.name,{ id, price: existing?.standardPrice ?? menu.price });
     }
     for (const template of defaultEmailTemplates()) {

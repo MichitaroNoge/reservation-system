@@ -1199,7 +1199,7 @@ function AdminApp() {
                 masters: "マスタ・設定",
                 customers: "顧客管理",
                 stores: "店舗管理",
-                administrators: "管理者の追加・解除",
+                administrators: "管理者管理",
                 outboundSettings: "通知・外部連携",
                 otherSettings: "受け入れ設定",
                 googleCalendarSettings: "Googleカレンダー連携",
@@ -2288,7 +2288,7 @@ function MasterManagementPage({
   return (
     <section aria-label="マスタ・設定">
       <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("administrators")}><Icon name="users" /><span><strong>管理者の追加・解除</strong></span><Icon name="arrow" /></button>
+        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("administrators")}><Icon name="users" /><span><strong>管理者管理</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("otherSettings")}><Icon name="settings" /><span><strong>受け入れ設定</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("outboundSettings")}><Icon name="settings" /><span><strong>通知・外部連携</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("customers")}>

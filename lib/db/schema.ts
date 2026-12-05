@@ -3,6 +3,22 @@
 import { sql, relations } from "drizzle-orm";
 import { pgTable, pgEnum, uuid, jsonb, text, varchar, integer, boolean, date, timestamp, index, uniqueIndex, primaryKey } from "drizzle-orm/pg-core";
 
+// Only a hash of the single-use invitation secret is persisted.
+export const administratorInvitation = pgTable("administrator_invitation", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: varchar("email", { length: 254 }).notNull().unique(),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull().unique(),
+  revision: integer("revision").notNull().default(1),
+  invitedBy: text("invited_by").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true, mode: "string" }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true, mode: "string" }).notNull(),
+  acceptingUid: text("accepting_uid"),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: "string" }),
+  cancelledAt: timestamp("cancelled_at", { withTimezone: true, mode: "string" }),
+  cleanupPending: boolean("cleanup_pending").notNull().default(false),
+  mailStatus: text("mail_status").notNull().default("pending"),
+});
+
 // One administrator-owned calendar. Tokens never leave the server and are encrypted at rest.
 export const googleCalendarConnection = pgTable("google_calendar_connection", {
   key: text("key").primaryKey(),

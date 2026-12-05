@@ -19,6 +19,7 @@ export async function removeAdminAccessAndRevokeSessions(uid: string, auth: Sess
   const claims = { ...user.customClaims };
   delete claims.admin;
   if (claims.role === "admin") delete claims.role;
+  delete claims.adminInvitation;
   await auth.setCustomUserClaims(uid, claims);
   // Failure must propagate: removing claims alone does not invalidate already-issued ID tokens.
   await auth.revokeRefreshTokens(uid);

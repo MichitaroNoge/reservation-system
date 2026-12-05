@@ -28,6 +28,7 @@ export async function requireAdmin(request: Request) {
     throw Object.assign(new Error("現在の管理者権限を確認できませんでした。時間をおいて再度お試しください。"), { statusCode: 503 });
   }
   if (!hasCurrentAdminAccess(current)) throw new ApiAuthError("Admin permission required.", 403);
+  if (current.customClaims?.adminInvitation !== undefined && !await (await import("./db/administrator-invitation-access")).isAdministratorInvitationCurrent(current)) throw new ApiAuthError("Admin permission required.", 403);
   await limitAuthenticatedMutation(request, decoded.uid);
   return decoded;
 }

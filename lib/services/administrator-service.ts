@@ -2,6 +2,7 @@ import type { Auth, DecodedIdToken, UserRecord } from "firebase-admin/auth";
 import { assertRecentPasswordAuthentication } from "../auth";
 import { hasCurrentAdminAccess, isAllowListedAdminEmail } from "../admin-access";
 import type { Administrator, AdministratorChange } from "../administrator-management";
+import type { ReservationDatabase } from "../repositories/drizzle-reservation-repository";
 
 export type AdministratorAuth = Pick<Auth, "getUser" | "getUserByEmail" | "listUsers" | "setCustomUserClaims" | "revokeRefreshTokens">;
 export const adminManagementError = (message: string, statusCode = 409) => Object.assign(new Error(message), { statusCode });
@@ -16,10 +17,11 @@ export async function findAdministrator(auth: AdministratorAuth, email: string, 
   }
 }
 /** Caller must serialize all grants/revocations globally AND lock the target's account. */
-export async function changeAdministrator(auth: AdministratorAuth, actor: DecodedIdToken, input: AdministratorChange) {
+export async function changeAdministrator(auth: AdministratorAuth, actor: DecodedIdToken, input: AdministratorChange, database?: ReservationDatabase) {
   assertRecentPasswordAuthentication(actor);
   // Recheck after waiting for the lock: two admins must not remove one another concurrently.
-  if (!hasCurrentAdminAccess(await auth.getUser(actor.uid))) throw adminManagementError("管理者権限が解除されています。管理者でログインし直してください。", 403);
+  const currentActor = await auth.getUser(actor.uid);
+  if (!hasCurrentAdminAccess(currentActor) || currentActor.customClaims?.adminInvitation !== undefined && !await (await import("../db/administrator-invitation-access")).isAdministratorInvitationCurrent(currentActor, database)) throw adminManagementError("管理者権限が解除されています。管理者でログインし直してください。", 403);
   if (input.uid === actor.uid) throw adminManagementError("自分自身の管理者権限は変更できません。別の管理者に依頼してください。");
   const user = await auth.getUser(input.uid);
   if (!user.email || user.email.toLowerCase() !== input.email.toLowerCase()) throw adminManagementError("対象のメールアドレスが変更されています。再検索してください。");
@@ -31,6 +33,7 @@ export async function changeAdministrator(auth: AdministratorAuth, actor: Decode
     if (isAllowListedAdminEmail(user.email)) throw adminManagementError("このアカウントは環境変数で管理者に指定されています。先に全環境のFIREBASE_AUTH_ADMIN_EMAILSから削除して再起動・再デプロイしてください。");
     delete claims.admin;
     if (claims.role === "admin") delete claims.role;
+    delete claims.adminInvitation;
     await auth.setCustomUserClaims(user.uid, claims);
     // Idempotent even after claims were removed: retry completes a previous partial failure.
     try { await auth.revokeRefreshTokens(user.uid); }

@@ -41,7 +41,15 @@ async function main() {
     assert.equal(challenge.status, 400, "Google challenge must reach input validation without ERR_REQUIRE_ESM.");
     assert.match(challenge.headers.get("content-type") ?? "", /application\/json/);
     assert.equal(typeof (await challenge.json()).error, "string");
-    console.log("Built runtime checks passed: session/account authentication responses and Google challenge validation, with require(esm) disabled.");
+    for (const [method, status] of [["POST", 400], ["PUT", 401]] as const) {
+      const response = await fetch(`${origin}/api/auth/administrator-invitation`, {
+        method, headers: { "Content-Type": "application/json", Origin: origin.replace("127.0.0.1", "localhost") },
+        body: JSON.stringify({ token: "invalid" }), signal: AbortSignal.timeout(15000),
+      });
+      assert.equal(response.status, status, "Invitation validation/authentication must stop before DB access.");
+      assert.match(response.headers.get("cache-control") ?? "", /no-store/);
+    }
+    console.log("Built runtime checks passed: session/account authentication, Google challenge and invitation validation, with require(esm) disabled.");
   } catch (error) {
     // Only isolated dummy settings are used; retain bounded server output to diagnose packaging failures.
     if (output) console.error(output);

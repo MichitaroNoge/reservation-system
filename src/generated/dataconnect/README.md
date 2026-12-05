@@ -2483,6 +2483,7 @@ export interface ListMenusData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -2582,6 +2583,7 @@ export interface ListInactiveMenusData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -2687,6 +2689,7 @@ export interface GetMenuByNameData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -6666,6 +6669,7 @@ The `CreateMenu` mutation requires an argument of type `CreateMenuVariables`, wh
 ```typescript
 export interface CreateMenuVariables {
   name: string;
+  category?: string;
   description?: string | null;
   standardPrice: number;
   durationMinutes: number;
@@ -6691,6 +6695,7 @@ import { connectorConfig, createMenu, CreateMenuVariables } from '@reservation-s
 // The `CreateMenu` mutation requires an argument of type `CreateMenuVariables`:
 const createMenuVars: CreateMenuVariables = {
   name: ..., 
+  category: ..., // optional
   description: ..., // optional
   standardPrice: ..., 
   durationMinutes: ..., 
@@ -6702,7 +6707,7 @@ const createMenuVars: CreateMenuVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createMenu(createMenuVars);
 // Variables can be defined inline as well.
-const { data } = await createMenu({ name: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
+const { data } = await createMenu({ name: ..., category: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -6726,6 +6731,7 @@ import { connectorConfig, createMenuRef, CreateMenuVariables } from '@reservatio
 // The `CreateMenu` mutation requires an argument of type `CreateMenuVariables`:
 const createMenuVars: CreateMenuVariables = {
   name: ..., 
+  category: ..., // optional
   description: ..., // optional
   standardPrice: ..., 
   durationMinutes: ..., 
@@ -6736,7 +6742,7 @@ const createMenuVars: CreateMenuVariables = {
 // Call the `createMenuRef()` function to get a reference to the mutation.
 const ref = createMenuRef(createMenuVars);
 // Variables can be defined inline as well.
-const ref = createMenuRef({ name: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
+const ref = createMenuRef({ name: ..., category: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -6791,6 +6797,7 @@ The `UpdateMenu` mutation requires an argument of type `UpdateMenuVariables`, wh
 export interface UpdateMenuVariables {
   id: UUIDString;
   name: string;
+  category?: string;
   description?: string | null;
   standardPrice: number;
   durationMinutes: number;
@@ -6817,6 +6824,7 @@ import { connectorConfig, updateMenu, UpdateMenuVariables } from '@reservation-s
 const updateMenuVars: UpdateMenuVariables = {
   id: ..., 
   name: ..., 
+  category: ..., // optional
   description: ..., // optional
   standardPrice: ..., 
   durationMinutes: ..., 
@@ -6828,7 +6836,7 @@ const updateMenuVars: UpdateMenuVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await updateMenu(updateMenuVars);
 // Variables can be defined inline as well.
-const { data } = await updateMenu({ id: ..., name: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
+const { data } = await updateMenu({ id: ..., name: ..., category: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -6853,6 +6861,7 @@ import { connectorConfig, updateMenuRef, UpdateMenuVariables } from '@reservatio
 const updateMenuVars: UpdateMenuVariables = {
   id: ..., 
   name: ..., 
+  category: ..., // optional
   description: ..., // optional
   standardPrice: ..., 
   durationMinutes: ..., 
@@ -6863,7 +6872,7 @@ const updateMenuVars: UpdateMenuVariables = {
 // Call the `updateMenuRef()` function to get a reference to the mutation.
 const ref = updateMenuRef(updateMenuVars);
 // Variables can be defined inline as well.
-const ref = updateMenuRef({ id: ..., name: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
+const ref = updateMenuRef({ id: ..., name: ..., category: ..., description: ..., standardPrice: ..., durationMinutes: ..., displayOrder: ..., active: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);

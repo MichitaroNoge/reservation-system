@@ -1,6 +1,7 @@
 ﻿import { duplicateAssignmentStores, normalizeReservationStatus, paymentConditions, reservationStatuses, type CreateReservationInput, type PaymentCondition, type ReservationStatus, type SaveCustomerInput, type SaveMenuInput, type SaveStoreInput, type StoreAssignment, type UpdateReservationInput } from "./domain";
 
 import type { CreateReservationChangeRequestInput, CustomerAccountType, ReservationBookingType } from "./domain";
+import { menuCategories } from "./menu-categories";
 import { isLoginEmailConstraintError, loginEmailConflictMessage } from "./login-email";
 import { ZodError } from "zod";
 
@@ -301,6 +302,7 @@ export function validateStoreInput(body: Record<string, unknown>): SaveStoreInpu
 export function validateMenuInput(body: Record<string, unknown>): SaveMenuInput {
   return {
     name: requireNonEmptyString(body.name, "name", 100),
+    category: body.category === undefined ? "uncategorized" : requireOneOf(body.category, "category", menuCategories),
     description: body.description === undefined ? "" : requireString(body.description, "description", 1000),
     price: requireInteger(body.price, "price", { min: 0, max: 9999999 }),
     duration: body.duration === undefined ? "来店後" : requireNonEmptyString(body.duration, "duration", 30),

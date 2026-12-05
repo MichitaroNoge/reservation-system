@@ -1,0 +1,2 @@
+# Migration history hashes use exact SQL bytes, including line endings.
+drizzle/*.sql text eol=lf

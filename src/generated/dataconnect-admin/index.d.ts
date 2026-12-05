@@ -166,6 +166,7 @@ export interface CreateMenuData {
 
 export interface CreateMenuVariables {
   name: string;
+  category?: string;
   description?: string | null;
   standardPrice: number;
   durationMinutes: number;
@@ -415,6 +416,7 @@ export interface GetMenuByNameData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -750,6 +752,7 @@ export interface ListInactiveMenusData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -771,6 +774,7 @@ export interface ListMenusData {
   menus: ({
     id: UUIDString;
     name: string;
+    category: string;
     description?: string | null;
     standardPrice: number;
     durationMinutes: number;
@@ -1043,6 +1047,7 @@ export interface UpdateMenuData {
 export interface UpdateMenuVariables {
   id: UUIDString;
   name: string;
+  category?: string;
   description?: string | null;
   standardPrice: number;
   durationMinutes: number;

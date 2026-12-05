@@ -48,7 +48,7 @@ export type Reservation = {
   phone: string;
 };
 export type ReservationChangeRequest = DomainReservationChangeRequest;
-export type Menu = { id?: string; name: string; description: string; price: number; duration: string; displayOrder: number; active?: boolean };
+export type Menu = import("@/lib/domain").Menu;
 
 // Compatibility name used by the existing admin page. These records now represent login Accounts,
 // not every person whose contact information appears on a Reservation.

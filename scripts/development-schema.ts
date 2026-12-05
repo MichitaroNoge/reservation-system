@@ -4,6 +4,7 @@ import { assertLocalAccountSchema } from "./local-account-schema";
 export async function assertDevelopmentSchema(query: (text: string) => Promise<{ rows: { ready?: boolean; enumlabel?: string }[] }>) {
   await assertLocalAccountSchema(query);
   for (const statement of [
+    "select category from menu limit 0",
     "select revision, reservation_lead_days, acceptance_capacity, blocked_periods from system_settings limit 0",
     "select revision, notification_emails_enabled, google_calendar_sync_enabled from outbound_settings limit 0",
     "select bucket_key from abuse_limit limit 0",

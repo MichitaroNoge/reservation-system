@@ -79,7 +79,7 @@ function sortByDisplayOrderThenName<T extends { displayOrder?: number; name: str
   return [...items].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0) || a.name.localeCompare(b.name, "ja-JP", { numeric: true }));
 }
 
-function normalizeMenu(menu: Menu): Menu { return { ...menu, displayOrder: menu.displayOrder ?? 0, active: menu.active ?? true }; }
+function normalizeMenu(menu: Menu): Menu { return { ...menu, category: menu.category ?? "uncategorized", displayOrder: menu.displayOrder ?? 0, active: menu.active ?? true }; }
 function normalizeStore(store: Store): Store { return { ...store, displayOrder: store.displayOrder ?? 0 }; }
 
 export class InMemoryReservationRepository implements ReservationRepository {

@@ -1,7 +1,8 @@
 // Local PostgreSQL model translated from dataconnect/schema/schema.gql.
 // Existing Cloud SQL physical names must be verified against a schema-only dump before a future migration.
 import { sql, relations } from "drizzle-orm";
-import { pgTable, pgEnum, uuid, jsonb, text, varchar, integer, boolean, date, timestamp, index, uniqueIndex, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, uuid, jsonb, text, varchar, integer, boolean, date, timestamp, index, uniqueIndex, primaryKey, check } from "drizzle-orm/pg-core";
+import type { MenuCategory } from "../menu-categories";
 
 // Only a hash of the single-use invitation secret is persisted.
 export const administratorInvitation = pgTable("administrator_invitation", {
@@ -126,13 +127,14 @@ export const menu = pgTable("menu", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
+  category: varchar("category", { length: 32 }).$type<MenuCategory>().notNull().default("uncategorized"),
   standardPrice: integer("standard_price").notNull(),
   durationMinutes: integer("duration_minutes").notNull(),
   displayOrder: integer("display_order").notNull().default(0),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).notNull().defaultNow(),
-});
+}, (table) => [check("menu_category_check", sql`${table.category} in ('course', 'okonomiyaki', 'option', 'a_la_carte', 'soft_drink', 'alcohol', 'bento', 'uncategorized')`)]);
 
 export const reservation = pgTable("reservation", {
   id: uuid("id").primaryKey().defaultRandom(),

@@ -36,6 +36,7 @@ import { getFirebaseAdminApp } from "../auth";
 import type { ReservationRepository } from "./reservation-repository";
 import { planReservationDetails } from "../reservation-details";
 import { assertPendingReservationChange } from "../reservation-change";
+import { normalizeMenuCategory } from "../menu-categories";
 
 // Data Connect SDK is generated from dataconnect/**/*.gql. During this refactor the checked-in
 // generated package may temporarily lag behind the schema, so access operations through a narrow
@@ -452,7 +453,7 @@ export class FirebaseSqlConnectReservationRepository implements ReservationRepos
       await op("reactivateMenu")(this.connection(), { id: existing.id });
       return toMenu(await this.getRawMenuByName(input.name));
     }
-    const { data } = await op("createMenu")(this.connection(), { name: input.name, description: input.description, standardPrice: input.price, durationMinutes: durationToMinutes(input.duration), displayOrder: input.displayOrder, active: true });
+    const { data } = await op("createMenu")(this.connection(), { name: input.name, category: input.category ?? "uncategorized", description: input.description, standardPrice: input.price, durationMinutes: durationToMinutes(input.duration), displayOrder: input.displayOrder, active: true });
     return { ...input, id: data.menu_insert?.id, active: true };
   }
 
@@ -609,12 +610,12 @@ function toReservationChangeRequest(raw: Record<string, any>): ReservationChange
 }
 
 function toMenu(raw: RawMenu): Menu {
-  return { id: raw.id, name: raw.name, description: raw.description ?? "", price: raw.standardPrice, duration: raw.durationMinutes === 0 ? "来店後" : `${raw.durationMinutes}分`, displayOrder: raw.displayOrder ?? 0, active: raw.active ?? true };
+  return { id: raw.id, name: raw.name, category: normalizeMenuCategory(raw.category), description: raw.description ?? "", price: raw.standardPrice, duration: raw.durationMinutes === 0 ? "来店後" : `${raw.durationMinutes}分`, displayOrder: raw.displayOrder ?? 0, active: raw.active ?? true };
 }
 function toStore(raw: RawStore): Store { return { id: raw.id, name: raw.name, displayOrder: raw.displayOrder ?? 0 }; }
 function sortByDisplayOrderThenName<T extends { displayOrder: number; name: string }>(items: T[]): T[] { return [...items].sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, "ja-JP", { numeric: true })); }
 function durationToMinutes(duration: string) { if (duration === "来店後") return 0; const match = duration.match(/\d+/); return match ? Number(match[0]) : 0; }
-function menuVariables(id: string, input: SaveMenuInput, active: boolean) { return { id, name: input.name, description: input.description, standardPrice: input.price, durationMinutes: durationToMinutes(input.duration), displayOrder: input.displayOrder, active }; }
+function menuVariables(id: string, input: SaveMenuInput, active: boolean) { return { id, name: input.name, category: input.category ?? "uncategorized", description: input.description, standardPrice: input.price, durationMinutes: durationToMinutes(input.duration), displayOrder: input.displayOrder, active }; }
 function safeParseStringArray(value: unknown) { try { const parsed = JSON.parse(String(value ?? "[]")); return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : []; } catch { return []; } }
 function normalizeContact(value: string | undefined) { return (value ?? "").replace(/[\s-]/g, "").toLowerCase(); }
 function reservationMatchesContact(reservation: Reservation, input: { email?: string; phone?: string }) { return Boolean((input.email && normalizeContact(reservation.email) === normalizeContact(input.email)) || (input.phone && normalizeContact(reservation.phone) === normalizeContact(input.phone))); }

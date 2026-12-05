@@ -160,7 +160,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       </div>
       {locked && !busy && <p className="text-sm text-muted-foreground">重複受付を防ぐため、同じ内容で再試行します。</p>}
     </form>}</>}
-    <CustomerPageActions busy={busy} dirty={!done && (isDirty || locked)} backHref={!authLoading && !user ? "/login" : done ? "/?customerMode=home" : reservation ? "/customer/reservations" : "/?customerMode=home"} backLabel={!authLoading && !user ? "ログイン画面へ戻る" : !done && reservation ? "予約一覧へ戻る" : "お手続きトップへ戻る"}>
+    <CustomerPageActions busy={busy} dirty={!done && (isDirty || locked)} backHref={!authLoading && !user ? "/login" : done ? "/?customerMode=home" : reservation ? "/customer/reservations" : "/?customerMode=home"} backTitle={!authLoading && !user ? "ログイン画面へ戻る" : !done && reservation ? "予約一覧へ戻る" : "お手続きトップへ戻る"}>
       {!done && ready && <Button type="submit" form="customer-inquiry-form" disabled={busy || !ready}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}{busy ? "送信しています…" : locked ? "同じ内容で再試行" : "問い合わせを送信"}</Button>}
       {done && user && <Button asChild><Link href="/contact/history">問い合わせ履歴を確認</Link></Button>}
     </CustomerPageActions>

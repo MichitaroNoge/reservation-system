@@ -40,7 +40,7 @@ export const KeepInput: Story = {
     // CustomerPageActions and Radix dialogs render through portals outside the story root.
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.type(canvas.getByRole("textbox", { name: "予約担当者名 必須" }), "入力保持の確認");
-    await userEvent.click(await body.findByRole("button", { name: "お手続きトップへ戻る" }));
+    await userEvent.click(await body.findByRole("button", { name: "戻る" }));
     await expect(await body.findByRole("dialog", { name: "入力を破棄して戻りますか？" })).toBeVisible();
     await userEvent.click(body.getByRole("button", { name: "入力を続ける" }));
     await expect(canvas.getByRole("textbox", { name: "予約担当者名 必須" })).toHaveValue("入力保持の確認");

@@ -43,10 +43,21 @@ export function ContactHistory({ number }: { number?: string }) {
     <InquiryContent detail={detail} />
   </div> : data ? <>
     <ListPanel aria-label="問い合わせ履歴一覧"><ListToolbar><ResultCount count={data.total} /></ListToolbar>
-      <Table density="comfortable" className="min-w-[650px] text-left text-sm">
+      <ul className="divide-y divide-border md:hidden" aria-label="お問い合わせ">
+        {data.inquiries.map(i => <li key={i.number}>
+          <Link href={`/contact/history/${encodeURIComponent(i.number)}`} onClick={remember} className="block min-w-0 space-y-3 p-4 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold text-primary [overflow-wrap:anywhere]">{i.number}</span><Badge variant={i.status === "unhandled" ? "warning" : "success"}>{inquiryStatuses[i.status]}</Badge></div>
+            <p className="font-medium [overflow-wrap:anywhere]">{i.subject}</p>
+            <p className="text-xs text-muted-foreground">受付日時：{inquiryDate(i.createdAt)}</p>
+            {i.reservationNumber && <p className="text-xs text-muted-foreground">予約番号：{i.reservationNumber}</p>}
+            <span className="block text-sm text-primary">詳細を見る</span>
+          </Link>
+        </li>)}
+      </ul>
+      <div className="hidden md:block"><Table density="comfortable" className="w-full table-fixed text-left text-sm">
         <TableHeader className="bg-muted/40 text-xs text-muted-foreground">
           <TableRow>{["問い合わせ番号・受付日時", "件名", "予約番号", "対応状況"].map(v =>
-            <TableHead key={v} className="p-4 font-medium">{v}</TableHead>)}</TableRow>
+            <TableHead key={v} className="whitespace-normal p-4 font-medium">{v}</TableHead>)}</TableRow>
         </TableHeader>
         <TableBody>{data.inquiries.map(i =>
           <TableRow key={i.number} className="cursor-pointer border-t border-border hover:bg-accent/40" onClick={event=>{if(!(event.target as HTMLElement).closest("a")&&!window.getSelection()?.toString()){remember();router.push(`/contact/history/${encodeURIComponent(i.number)}`);}}}>
@@ -55,10 +66,10 @@ export function ContactHistory({ number }: { number?: string }) {
               <span className="mt-1 block text-xs text-muted-foreground">{inquiryDate(i.createdAt)}</span>
             </TableCell>
             <TableCell className="max-w-64 break-words p-4">{i.subject}</TableCell>
-            <TableCell className="p-4">{i.reservationNumber ?? "—"}</TableCell>
+            <TableCell className="break-words p-4">{i.reservationNumber ?? "—"}</TableCell>
             <TableCell className="p-4"><Badge variant={i.status === "unhandled" ? "warning" : "success"}>{inquiryStatuses[i.status]}</Badge></TableCell>
           </TableRow>)}</TableBody>
-      </Table>{!data.inquiries.length && <EmptyState title="問い合わせはありません。" />}
+      </Table></div>{!data.inquiries.length && <EmptyState title="問い合わせはありません。" />}
     <ListPagination page={page} pageSize={data.pageSize} total={data.total} onPageChange={setPage} /></ListPanel>
-  </> : null}<CustomerPageActions wide={!number} backLabel={number ? "問い合わせ履歴へ戻る" : "お手続きトップへ戻る"} backHref={number ? "/contact/history" : "/?customerMode=home"} /></ContactShell>;
+  </> : null}<CustomerPageActions wide={!number} backTitle={number ? "問い合わせ履歴へ戻る" : "お手続きトップへ戻る"} backHref={number ? "/contact/history" : "/?customerMode=home"} /></ContactShell>;
 }

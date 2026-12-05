@@ -17,6 +17,12 @@ export function calendarCapacityWarning(day: Pick<ReturnType<typeof calendarDay>
   return day.peak > day.capacity ? "本予約で上限超過" : "仮予約込みで上限超過";
 }
 
+export function calendarCongestion(day: Pick<ReturnType<typeof calendarDay>, "capacity" | "combinedPeak" | "entries">) {
+  if (day.capacity === null || !day.entries.length) return null;
+  const ratio = day.capacity === 0 ? (day.combinedPeak > 0 ? Infinity : 0) : day.combinedPeak / day.capacity;
+  return ratio >= 0.85 ? "nearLimit" : ratio >= 0.6 ? "busy" : "available";
+}
+
 /** Separate independent overlap groups so a busy afternoon does not narrow morning cards. */
 export function calendarLanes(entries: ReturnType<typeof calendarDay>["entries"], minimumMinutes = 0) {
   type Entry = (typeof entries)[number];

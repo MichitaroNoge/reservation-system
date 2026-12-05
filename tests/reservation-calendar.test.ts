@@ -1,11 +1,30 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {calendarDay,calendarDates,calendarLanes,calendarWeek,calendarCapacityWarning} from "../lib/reservation-calendar";
+import {calendarDay,calendarDates,calendarLanes,calendarWeek,calendarCapacityWarning,calendarCongestion} from "../lib/reservation-calendar";
 import type{AvailabilityReservation}from"../lib/reservation-availability";
 const row=(id:string,startTime:string,endTime:string,people:number,status:AvailabilityReservation["status"]="confirmed"):AvailabilityReservation=>({id,customer:id,date:"2026-10-20",startTime,endTime,people,status,menuItems:[]});
 test("calendar peaks count simultaneous occupancy rather than daily totals and do not add TC",()=>{
  const day=calendarDay("2026-10-20",[{...row("a","10:00","11:00",80),tcCount:2},row("b","11:00","12:00",90),row("draft","10:30","11:30",30,"temporary_confirmed"),row("pending","10:00","12:00",999,"confirmed_requested"),row("cancelled","10:00","12:00",999,"cancelled")],[],{acceptanceCapacity:200});
  assert.equal(day.peak,90);assert.equal(day.combinedPeak,120);assert.equal(day.entries.length,4);assert.equal(day.capacity,200);
+});
+test("calendar congestion uses confirmed plus temporary simultaneous occupancy at the 60 and 85 percent boundaries", () => {
+ for (const [temporaryPeople, expected] of [[19, "available"], [20, "busy"], [44, "busy"], [45, "nearLimit"], [70, "nearLimit"]] as const) {
+  const day = calendarDay("2026-10-20", [row("booked", "12:00", "13:00", 40), row("temporary", "12:00", "13:00", temporaryPeople, "temporary_confirmed"), row("pending", "12:00", "13:00", 999, "confirmed_requested"), row("cancelled", "12:00", "13:00", 999, "cancelled")], [], { acceptanceCapacity: 100 });
+  assert.equal(day.peak, 40);
+  assert.equal(day.combinedPeak, 40 + temporaryPeople);
+  assert.equal(calendarCongestion(day), expected);
+ }
+ const separate = calendarDay("2026-10-20", [row("booked", "12:00", "13:00", 40), row("temporary", "13:00", "14:00", 50, "temporary_confirmed")], [], { acceptanceCapacity: 100 });
+ assert.equal(calendarCongestion(separate), "available");
+ const temporaryOnly = calendarDay("2026-10-20", [row("temporary", "12:00", "13:00", 60, "temporary_confirmed")], [], { acceptanceCapacity: 100 });
+ assert.equal(calendarCongestion(temporaryOnly), "busy");
+});
+test("calendar congestion keeps unset capacity and empty days uncolored and handles zero capacity", () => {
+ const rows = [row("temporary", "12:00", "13:00", 1, "temporary_confirmed")];
+ assert.equal(calendarCongestion(calendarDay("2026-10-20", rows, [])), null);
+ assert.equal(calendarCongestion(calendarDay("2026-10-20", [], [], { acceptanceCapacity: 100 })), null);
+ assert.equal(calendarCongestion(calendarDay("2026-10-20", rows, [], { acceptanceCapacity: 0 })), "nearLimit");
+ assert.equal(calendarCongestion(calendarDay("2026-10-20", [row("pending", "12:00", "13:00", 999, "confirmed_requested")], [], { acceptanceCapacity: 100 })), "available");
 });
 test("calendar clips overnight reservations and blocked periods at day boundaries",()=>{
  const overnight=row("a","23:00","01:00",20);

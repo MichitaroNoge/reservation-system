@@ -18,7 +18,7 @@ test("customer reservation portal keeps account booking choices", async () => {
     "ログイン",
     "アカウント登録",
     "利用者区分を選択",
-    "予約種別へ",
+    "次へ",
     "一般予約",
     "予約確認",
     "本予約への変更申請",

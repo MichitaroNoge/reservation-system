@@ -247,7 +247,7 @@ function CustomerPortalHome({
         <Card className="p-5">
           <h3 className="font-semibold">追加の連絡先メールアドレス</h3>
           <p className="mt-1 text-sm text-muted-foreground">確認済みのアドレスにも予約に関する案内を送信します。最大5件まで登録できます。</p>
-          <div className="mt-4 grid gap-2">{contactEmails.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 truncate">{item.email}</span><div className="flex items-center gap-2"><Badge variant={item.verifiedAt ? "success" : "secondary"}>{item.verifiedAt ? "確認済み" : "確認待ち"}</Badge><Button type="button" size="sm" variant="outline" disabled={contactSubmitting} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onRemoveContactEmail(item.id); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "追加連絡先を削除できませんでした。"); } finally { setContactSubmitting(false); } }}>削除</Button></div></div>)}</div>
+          <div className="mt-4 grid gap-2">{contactEmails.map((item) => <div key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 [overflow-wrap:anywhere]">{item.email}</span><div className="flex items-center gap-2"><Badge variant={item.verifiedAt ? "success" : "secondary"}>{item.verifiedAt ? "確認済み" : "確認待ち"}</Badge><Button type="button" size="sm" variant="outline" disabled={contactSubmitting} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onRemoveContactEmail(item.id); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "追加連絡先を削除できませんでした。"); } finally { setContactSubmitting(false); } }}>削除</Button></div></div>)}</div>
           <Label required htmlFor="additional-contact-email" className="mt-4 block">追加するメールアドレス</Label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row"><Input aria-required={true} id="additional-contact-email" type="email" placeholder="追加するメールアドレス" value={additionalEmail} onChange={(event) => { setAdditionalEmail(event.target.value); setContactEmailError(""); }} /><Button type="button" disabled={!additionalEmail || contactSubmitting || contactEmails.length >= 5} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onAddContactEmail(additionalEmail); setAdditionalEmail(""); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "確認メールを送信できませんでした。"); } finally { setContactSubmitting(false); } }}>{contactSubmitting ? "送信中" : "確認メールを送信"}</Button></div>
           {contactEmailError && <Alert className="mt-3 border-destructive/40 text-destructive">{contactEmailError}</Alert>}
@@ -908,7 +908,7 @@ function CustomerReservationDashboard({
                     </div>
                   </div>
                   {reservation.bookingType === "travel_agency_group" && reservation.groupName && <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{reservation.groupName}</p>}
-                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-5 gap-y-1">
+                  <dl className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-5 sm:gap-y-1">
                     <div className="flex min-w-0 items-baseline gap-2"><dt className="text-xs text-muted-foreground">人数</dt><dd className="text-base font-semibold tabular-nums">{reservation.people}<span className="ml-0.5 text-sm">名</span></dd></div>
                     <div className="flex min-w-0 items-baseline gap-2"><dt className="shrink-0 text-xs text-muted-foreground">メニュー</dt><dd className="min-w-0 whitespace-pre-wrap font-semibold leading-5 [overflow-wrap:anywhere]">{reservationMenuLabel(reservation)}</dd></div>
                   </dl>
@@ -1181,7 +1181,7 @@ function CustomerConfirmedChangeForm({
             onFormChange={onFormChange}
           />
           <CancellationPolicyAgreement checked={accepted} onChange={setAccepted} disabled={isSubmitting} />
-          <CustomerPageActions onBack={onBack} backLabel="予約一覧へ戻る" busy={isSubmitting} dirty={accepted || JSON.stringify(form) !== initialConfirmedForm.current}>
+          <CustomerPageActions onBack={onBack} backTitle="予約一覧へ戻る" busy={isSubmitting} dirty={accepted || JSON.stringify(form) !== initialConfirmedForm.current}>
             <Button type="button" disabled={!canSubmit || !accepted || isSubmitting} onClick={() => { if (accepted) void onSubmit({ accepted: true, version: cancellationPolicyVersion }); }}>
               {isSubmitting ? "送信中" : "本予約への変更を申請する"}{" "}
               <Icon name="arrow" />
@@ -2497,9 +2497,9 @@ function CustomerPortal({
                         </span>
                       </button>
                     </fieldset>
-                    <CustomerPageActions onBack={backToPortalHome} backLabel={customerUser ? "お手続きトップへ戻る" : "店舗Webサイトへ戻る"}>
+                    <CustomerPageActions onBack={backToPortalHome} backTitle={customerUser ? "お手続きトップへ戻る" : "店舗Webサイトへ戻る"}>
                       <Button type="button" onClick={() => setStep(2)}>
-                        予約種別へ <Icon name="arrow" />
+                        次へ <Icon name="arrow" />
                       </Button>
                     </CustomerPageActions>
                   </div>
@@ -2551,9 +2551,9 @@ function CustomerPortal({
                         </span>
                       </button>
                     </fieldset>
-                    <CustomerPageActions onBack={() => setStep(1)} backLabel="前の入力へ戻る" busy={isSubmittingReservation}>
+                    <CustomerPageActions onBack={() => setStep(1)} backTitle="前の入力へ戻る" busy={isSubmittingReservation}>
                       <Button type="button" onClick={() => setStep(3)}>
-                        日時へ <Icon name="arrow" />
+                        次へ <Icon name="arrow" />
                       </Button>
                     </CustomerPageActions>
                   </div>
@@ -2582,13 +2582,13 @@ function CustomerPortal({
                           : "日時・人数を入力してください"}
                       </span>
                     </div>
-                    <CustomerPageActions onBack={() => setStep(2)} backLabel="前の入力へ戻る" busy={isSubmittingReservation}>
+                    <CustomerPageActions onBack={() => setStep(2)} backTitle="前の入力へ戻る" busy={isSubmittingReservation}>
                       <Button
                         type="submit"
                         form="customer-booking-schedule"
                         disabled={!policy || isSubmittingReservation}
                       >
-                        お客様情報へ <Icon name="arrow" />
+                        次へ <Icon name="arrow" />
                       </Button>
                     </CustomerPageActions>
                   </div>
@@ -2615,14 +2615,14 @@ function CustomerPortal({
                       onSubmitAccount={submitAccount}
                       onResetPassword={sendCustomerPasswordReset}
                     />
-                    <CustomerPageActions onBack={() => setStep(3)} backLabel="前の入力へ戻る" busy={accountSubmitting} />
+                    <CustomerPageActions onBack={() => setStep(3)} backTitle="前の入力へ戻る" busy={accountSubmitting} />
                   </div>
                 )}
                 {step === 4 && customerUser && (customerAccountLoading || accountLoadError || !isAccountProfileComplete(customerAccount)) && (
                   <div className="form-body narrow">
                     {(customerAccountLoading || accountLoadError) && <h1 className="mb-6 text-xl font-semibold">お客様情報登録</h1>}
                     {customerAccountLoading ? <p role="status">お客様情報を読み込み中…</p> : accountLoadError ? <Alert><p>{accountLoadError}</p><Button type="button" variant="outline" className="mt-3" onClick={() => { void refreshCustomerAccount().catch(() => {}); }}>再読み込み</Button></Alert> : <AccountProfileEditor headingLevel="h1" key={customerUser.uid} account={customerAccount ?? { name: customerUser.displayName ?? "", contact: customerUser.email ?? "", phone: "" }} onSave={updateCustomerAccount} onStateChange={setBookingProfileState} />}
-                    <CustomerPageActions onBack={() => setStep(3)} backLabel="前の入力へ戻る" busy={bookingProfileState.busy} dirty={bookingProfileState.dirty}>
+                    <CustomerPageActions onBack={() => setStep(3)} backTitle="前の入力へ戻る" busy={bookingProfileState.busy} dirty={bookingProfileState.dirty}>
                       {!customerAccountLoading && !accountLoadError && <Button type="submit" form="customer-profile-form" disabled={bookingProfileState.busy}>{bookingProfileState.busy ? "保存中…" : "保存して予約を続ける"}</Button>}
                     </CustomerPageActions>
                   </div>
@@ -2717,14 +2717,14 @@ function CustomerPortal({
                     </div>
                     {requiresConfirmedPolicy && <CancellationPolicyAgreement checked={confirmedPolicyReady} disabled={isSubmittingReservation} onChange={checked => setForm(current => ({ ...current, cancellationPolicyAgreement: checked ? { accepted: true, version: cancellationPolicyVersion } : undefined }))} />}
                     {missingBookingFields.length > 0 && <p id="booking-missing-fields" role="status" className="mt-4 text-sm text-destructive">{[...new Set(missingBookingFields)].join("、")}を入力してください。</p>}
-                    <CustomerPageActions onBack={() => setStep(3)} backLabel="前の入力へ戻る" busy={isSubmittingReservation}>
+                    <CustomerPageActions onBack={() => setStep(3)} backTitle="前の入力へ戻る" busy={isSubmittingReservation}>
                       <Button
                         type="button"
                         disabled={!canSubmit || !confirmedPolicyReady || !customerUser}
                         aria-describedby={missingBookingFields.length > 0 ? "booking-missing-fields" : undefined}
                         onClick={submit}
                       >
-                        {isSubmittingReservation ? "申請中…" : "この内容で申請する"} <Icon name="arrow" />
+                        {isSubmittingReservation ? "申請中…" : "予約を申請"} <Icon name="arrow" />
                       </Button>
                     </CustomerPageActions>
                   </div>

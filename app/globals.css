@@ -26,6 +26,9 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-info-surface: var(--info-surface);
+  --color-warning-surface: var(--warning-surface);
+  --color-destructive-surface: var(--destructive-surface);
   --color-status-warning: var(--status-warning);
   --color-status-warning-background: var(--status-warning-background);
   --color-status-primary: var(--status-primary);
@@ -69,6 +72,9 @@
   --ring: #4169e1;
   --success: #208263;
   --warning: #b56a18;
+  --info-surface: #c6dcff;
+  --warning-surface: #ffe28a;
+  --destructive-surface: #ffb4b9;
   --radius: 6px;
   /* Existing reservation status colors are retained as semantic tokens. */
   --status-warning: #b96e20;

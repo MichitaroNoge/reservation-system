@@ -42,6 +42,8 @@ import { CustomerBookingSchedule } from "./components/customer-booking-schedule"
 import { Icon } from "./components/common";
 import { CustomerAuthLink } from "./components/customer-auth-link";
 import { CustomerRequestSubmit } from "./components/customer-request-submit";
+import { CustomerSubmissionReview, ReviewFields } from "@/components/ui/customer-submission-review";
+import { paymentConditionLabel } from "@/lib/domain";
 import { GoogleCustomerAuthProvider,GoogleCustomerButton,useGoogleCustomer } from "./components/google-customer-auth";
 import {
   DEFAULT_START_TIME,
@@ -1044,7 +1046,9 @@ function ReservationActionButtons({
 
 function CustomerRequestForms({
   mode,
+  submissionError,
   confirmedChangeForm,
+  confirmedReservation,
   changeRequestForm,
   changeReservation,
   changeRequests,
@@ -1069,7 +1073,9 @@ function CustomerRequestForms({
   onSubmitCancellation,
 }: {
   mode: CustomerPortalMode;
+  submissionError: string;
   confirmedChangeForm: CustomerContactRequestForm;
+  confirmedReservation?: Reservation;
   changeRequestForm: CustomerReservationChangeRequestForm;
   changeReservation?: Reservation;
   changeRequests: ReservationChangeRequest[];
@@ -1101,9 +1107,11 @@ function CustomerRequestForms({
     return (
       <CustomerConfirmedChangeForm
         form={confirmedChangeForm}
+        reservation={confirmedReservation}
         submitted={confirmedChangeSubmitted}
         isSubmitting={isSubmittingConfirmedChange}
         canSubmit={canSubmitConfirmedChange}
+        submissionError={submissionError}
         onBack={onBack}
         onComplete={onComplete}
         onFormChange={onConfirmedChangeFormChange}
@@ -1121,6 +1129,7 @@ function CustomerRequestForms({
         canSubmit={canSubmitChangeRequest}
         menuCatalog={menuCatalog}
         menuState={menuState}
+        submissionError={submissionError}
         onBack={onBack}
         onComplete={onComplete}
         onFormChange={onChangeRequestFormChange}
@@ -1134,6 +1143,7 @@ function CustomerRequestForms({
         submitted={cancellationSubmitted}
         isSubmitting={isSubmittingCancellation}
         canSubmit={canSubmitCancellation}
+        submissionError={submissionError}
         onBack={onBack}
         onComplete={onComplete}
         onSubmit={onSubmitCancellation}
@@ -1145,7 +1155,9 @@ function CustomerRequestForms({
 
 function CustomerConfirmedChangeForm({
   form,
+  reservation,
   submitted,
+  submissionError,
   isSubmitting,
   canSubmit,
   onBack,
@@ -1154,7 +1166,9 @@ function CustomerConfirmedChangeForm({
   onSubmit,
 }: {
   form: CustomerContactRequestForm;
+  reservation?: Reservation;
   submitted: boolean;
+  submissionError: string;
   isSubmitting: boolean;
   canSubmit: boolean;
   onBack: () => void;
@@ -1181,12 +1195,11 @@ function CustomerConfirmedChangeForm({
             onFormChange={onFormChange}
           />
           <CancellationPolicyAgreement checked={accepted} onChange={setAccepted} disabled={isSubmitting} />
-          <CustomerPageActions onBack={onBack} backTitle="予約一覧へ戻る" busy={isSubmitting} dirty={accepted || JSON.stringify(form) !== initialConfirmedForm.current}>
-            <Button type="button" disabled={!canSubmit || !accepted || isSubmitting} onClick={() => { if (accepted) void onSubmit({ accepted: true, version: cancellationPolicyVersion }); }}>
-              {isSubmitting ? "送信中" : "本予約への変更を申請する"}{" "}
-              <Icon name="arrow" />
-            </Button>
-          </CustomerPageActions>
+          {!reservation && <p role="alert" className="mt-3 text-sm text-destructive">変更対象の予約を確認できません。予約一覧から対象の予約を選び直してください。</p>}
+          <CustomerRequestSubmit error={submissionError} key={JSON.stringify([form, accepted])} title="本予約への変更申請の確認" submitLabel="本予約への変更を申請" disabled={!canSubmit || !accepted || !reservation} isSubmitting={isSubmitting} onSubmit={() => onSubmit({ accepted: true, version: cancellationPolicyVersion })} onBack={onBack} dirty={accepted || JSON.stringify(form) !== initialConfirmedForm.current}>
+            {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
+            <ReviewFields rows={[["申請内容", "仮予約から本予約への変更"], ["キャンセルポリシー", "同意済み"]]} />
+          </CustomerRequestSubmit>
         </div>
       )}
     </>
@@ -1199,6 +1212,7 @@ function CustomerChangeRequestForm({
   reservation,
   changeRequests,
   submitted,
+  submissionError,
   isSubmitting,
   canSubmit,
   menuCatalog,
@@ -1212,6 +1226,7 @@ function CustomerChangeRequestForm({
   reservation?: Reservation;
   changeRequests: ReservationChangeRequest[];
   submitted: boolean;
+  submissionError: string;
   isSubmitting: boolean;
   canSubmit: boolean;
   menuCatalog: Menu[];
@@ -1304,7 +1319,11 @@ function CustomerChangeRequestForm({
             </FormField>
           </div>
           {pendingRequest && notice && <p className="mt-3 text-sm text-muted-foreground">受付済みの変更内容です。案内を確認して申請すると、この申請の確認記録を更新します。</p>}
-          <CustomerRequestSubmit key={JSON.stringify(form)} notice={notice} disabled={!canSubmit || dateBlocked || !Number.isInteger(form.requestedPeople) || form.requestedPeople < 1 || form.requestedPeople > 999} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack} dirty={JSON.stringify(form) !== initialForm.current} />
+          <CustomerRequestSubmit error={submissionError} key={JSON.stringify(form)} notice={notice} disabled={!canSubmit || dateBlocked || !Number.isInteger(form.requestedPeople) || form.requestedPeople < 1 || form.requestedPeople > 999} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack} dirty={JSON.stringify(form) !== initialForm.current}>
+            {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
+            <h2 className="mt-4 font-semibold">変更希望内容</h2>
+            <ReviewFields rows={[["変更希望日", form.requestedDate], ["開始時間", form.requestedStartTime], ["人数", `${form.requestedPeople}名`], ["メニュー", menuSelectionLabel(form.requestedMenuItems)], ["変更理由", form.reason.trim()]]} />
+          </CustomerRequestSubmit>
         </div>
       )}
     </>
@@ -1315,6 +1334,7 @@ function CustomerChangeRequestForm({
 function CustomerCancellationForm({
   reservation,
   submitted,
+  submissionError,
   isSubmitting,
   canSubmit,
   onBack,
@@ -1323,6 +1343,7 @@ function CustomerCancellationForm({
 }: {
   reservation?: Reservation;
   submitted: boolean;
+  submissionError: string;
   isSubmitting: boolean;
   canSubmit: boolean;
   onBack: () => void;
@@ -1363,13 +1384,23 @@ function CustomerCancellationForm({
           ) : (
             <p role="alert" className="mt-6 text-sm text-destructive">キャンセル対象の予約を確認できません。予約一覧から対象の予約を選び直してください。</p>
           )}
-          <CustomerRequestSubmit key={reservation?.id} cancellation notice={reservation ? cancellationFeeNotice(reservation) : null} disabled={!canSubmit || !reservation || isSubmitting} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack} />
+          <CustomerRequestSubmit error={submissionError} key={reservation?.id} cancellation notice={reservation ? cancellationFeeNotice(reservation) : null} disabled={!canSubmit || !reservation || isSubmitting} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack}>
+            {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
+            <ReviewFields rows={[["申請内容", "この予約のキャンセル"]]} />
+          </CustomerRequestSubmit>
         </div>
       )}
     </>
   );
 }
 
+
+function CustomerRequestReservationSummary({ reservation }: { reservation: Reservation }) {
+  return <section aria-label="現在のご予約内容">
+    <h2 className="mt-3 font-semibold">現在のご予約内容</h2>
+    <ReviewFields rows={[["予約ID", reservation.id], ["予約区分", reservationBookingTypeLabel(reservation)], ["お客様名", reservation.customer], ["利用日時", reservationDateTimeLabel(reservation)], ["人数", `${reservation.people}名`], ["メニュー", reservationMenuLabel(reservation)], ["予約状況", reservationDisplayLabel(reservation)]]} />
+  </section>;
+}
 
 function CustomerContactRequestFields<T extends CustomerContactRequestForm>({
   form,
@@ -1574,6 +1605,8 @@ function CustomerPortal({
   const [accountPassword, setAccountPassword] = useState("");
   const [accountSubmitting, setAccountSubmitting] = useState(false);
   const [isSubmittingReservation, setIsSubmittingReservation] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
+  const [bookingReviewOpen, setBookingReviewOpen] = useState(false);
   const [submittedReservation, setSubmittedReservation] = useState<Reservation | null>(null);
   const reservationListScroll = useRef(0), restoreReservationList = useRef(false);
   const activeCustomerUid = useRef(customerUser?.uid);
@@ -1639,6 +1672,8 @@ function CustomerPortal({
         setEmailChangeMessage("");
         setSubmittedReservation(null);
         setCancellationForm({ reservationId: "", email: "", phone: "" });
+        setSubmissionError("");
+        setBookingReviewOpen(false);
         setConfirmedChangeForm({ reservationId: "", email: "", phone: "" });
         setChangeRequestForm({ reservationId: "", email: "", phone: "", requestedDate: "", requestedStartTime: "", requestedPeople: 0, requestedMenuItems: [], reason: "" });
         setCancellationSubmitted(false);
@@ -2084,6 +2119,7 @@ function CustomerPortal({
   const submit = async () => {
     if (!canSubmit || !confirmedPolicyReady || reservationSubmission.current) return;
     const uid = customerUser?.uid;
+    setSubmissionError("");
     reservationSubmission.current = true;
     setIsSubmittingReservation(true);
     try {
@@ -2114,8 +2150,10 @@ function CustomerPortal({
       if (activeCustomerUid.current !== uid) return;
       setSubmittedReservation(reservation);
       notify(reservation.receiptEmailStatus === "failed" ? `予約申請は保存済みです（${reservation.id}）。受付メールを送信できませんでした。予約確認画面でご確認ください。` : "予約申請を受け付けました（" + reservation.id + "）", reservation.receiptEmailStatus === "failed" ? "error" : "success");
+      setBookingReviewOpen(false);
       setStep(5);
     } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : "予約申請の保存に失敗しました");
       notify(
         error instanceof Error ? error.message : "予約申請の保存に失敗しました",
       );
@@ -2126,6 +2164,7 @@ function CustomerPortal({
   };
   const submitCancellation = async (cancellationFeeAcknowledged = false) => {
     if (!canSubmitCancellation) return;
+    setSubmissionError("");
     setIsSubmittingCancellation(true);
     try {
       if (!customerUser) {
@@ -2145,6 +2184,7 @@ function CustomerPortal({
       notify("キャンセル申請を受け付けました（" + reservation.id + "）");
       setCancellationSubmitted(true);
     } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : "キャンセル申請の保存に失敗しました");
       notify(
         error instanceof Error
           ? error.message
@@ -2156,6 +2196,7 @@ function CustomerPortal({
   };
   const submitConfirmedChange = async (cancellationPolicyAgreement: CancellationPolicyAgreementInput) => {
     if (!canSubmitConfirmedChange) return;
+    setSubmissionError("");
     setIsSubmittingConfirmedChange(true);
     try {
       if (!customerUser) {
@@ -2175,6 +2216,7 @@ function CustomerPortal({
       notify("本予約への変更申請を受け付けました（" + reservation.id + "）");
       setConfirmedChangeSubmitted(true);
     } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : "本予約への変更申請の保存に失敗しました");
       notify(
         error instanceof Error
           ? error.message
@@ -2186,6 +2228,7 @@ function CustomerPortal({
   };
   const submitChangeRequest = async (cancellationFeeAcknowledged = false) => {
     if (!canSubmitChangeRequest) return;
+    setSubmissionError("");
     setIsSubmittingChangeRequest(true);
     try {
       if (!customerUser) {
@@ -2215,6 +2258,7 @@ function CustomerPortal({
       );
       setChangeRequestSubmitted(true);
     } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : "予約内容変更申請の保存に失敗しました");
       notify(
         error instanceof Error
           ? error.message
@@ -2225,6 +2269,7 @@ function CustomerPortal({
     }
   };
   const startConfirmedChangeFromReservation = (reservation: Reservation) => {
+    setSubmissionError("");
     reservationListScroll.current = window.scrollY;
     setConfirmedChangeForm({
       reservationId: reservation.id,
@@ -2235,6 +2280,7 @@ function CustomerPortal({
     setPortalMode("confirmedChange");
   };
   const startReservationChangeFromReservation = (reservation: Reservation) => {
+    setSubmissionError("");
     reservationListScroll.current = window.scrollY;
     setChangeRequestForm({
       reservationId: reservation.id,
@@ -2257,6 +2303,7 @@ function CustomerPortal({
     setPortalMode("change");
   };
   const startCancellationFromReservation = (reservation: Reservation) => {
+    setSubmissionError("");
     reservationListScroll.current = window.scrollY;
     setCancellationForm({
       reservationId: reservation.id,
@@ -2722,13 +2769,25 @@ function CustomerPortal({
                         type="button"
                         disabled={!canSubmit || !confirmedPolicyReady || !customerUser}
                         aria-describedby={missingBookingFields.length > 0 ? "booking-missing-fields" : undefined}
-                        onClick={submit}
+                        onClick={() => setBookingReviewOpen(true)}
                       >
-                        {isSubmittingReservation ? "申請中…" : "予約を申請"} <Icon name="arrow" />
+                        {isSubmittingReservation ? "申請中…" : "申請内容を確認"} <Icon name="arrow" />
                       </Button>
                     </CustomerPageActions>
                   </div>
                 )}
+                {step === 4 && <CustomerSubmissionReview open={bookingReviewOpen} onOpenChange={setBookingReviewOpen} title="予約申請内容の確認" error={submissionError} submitLabel="予約を申請" busy={isSubmittingReservation} disabled={!canSubmit || !confirmedPolicyReady || !customerUser} onSubmit={submit}>
+                  <ReviewFields rows={[
+                    ["利用者区分", isGroupBooking(form) ? "旅行会社様専用 団体予約" : "一般予約"], ["予約種別", form.status === STATUS.temporaryRequested ? "仮予約" : "本予約"],
+                    ["利用日時", bookingFormDateTimeLabel({ ...form, endTime: bookingFormEndTime(form, menuCatalog) })], ["人数", `${form.people}名`], ["メニュー", menuSelectionLabel(form.menuItems)], ["合計金額", `¥${total.toLocaleString()}`],
+                    [isGroupBooking(form) ? "会社・支店名" : "お名前", isGroupBooking(form) ? form.companyBranchName || form.name : form.name], ["電話番号", form.phone], ["メールアドレス", form.email], ["住所", form.address],
+                    ...(isGroupBooking(form) ? [
+                      ["予約担当者", form.bookingContactName], ["当日責任者", form.dayContactName], ["当日連絡先", form.dayContactPhone], ["団体名", form.groupName], ["団体名ふりがな", form.groupNameKana], ["団体種別", form.groupType], ["団体種別（その他）", form.groupTypeOther], ["T/C", `${form.tcCount ?? 0}名`], ["D/G", `${form.dgCount ?? 0}名`],
+                    ] as [string, ReactNode][] : []),
+                    ["支払条件", paymentConditionLabel(form.paymentCondition)], ["備考", form.remarks],
+                    ...(requiresConfirmedPolicy ? [["キャンセルポリシー", "同意済み"]] as [string, ReactNode][] : []),
+                  ]} />
+                </CustomerSubmissionReview>}
                 {step === 5 && (
                   <div className="form-body complete">
                     <span>
@@ -2765,7 +2824,9 @@ function CustomerPortal({
             {isCustomerRequestMode(portalMode) && customerUser && (
               <CustomerRequestForms
                 mode={portalMode}
+                submissionError={submissionError}
                 confirmedChangeForm={confirmedChangeForm}
+                confirmedReservation={accountReservations.find(item => item.id === confirmedChangeForm.reservationId.trim().toUpperCase())}
                 changeRequestForm={changeRequestForm}
                 changeRequests={accountChangeRequests}
                 changeReservation={accountReservations.find(reservation => reservation.id === changeRequestForm.reservationId.trim().toUpperCase())}

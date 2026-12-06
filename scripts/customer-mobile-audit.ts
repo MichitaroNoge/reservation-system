@@ -86,7 +86,7 @@ async function main() {
       await page.getByRole("button", { name: "キャンセル申請", exact: true, disabled: false }).first().click();
       await page.getByRole("heading", { name: "キャンセル申請", exact: true }).waitFor();
       await capture(page, "cancellation", width);
-      await page.getByRole("button", { name: "キャンセルを申請", exact: true }).click();
+      await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
       await page.getByRole("dialog").waitFor();
       await page.getByRole("dialog").getByRole("button", { name: "戻る", exact: true }).click();
       await page.getByRole("button", { name: "戻る", exact: true }).click();

@@ -39,13 +39,13 @@ async function main() {
         await page.getByLabel(/^メールアドレス/).fill("disabled-test@example.test");
         await page.getByLabel(/^件名/).fill("無効化時の入力保持");
         await page.getByLabel(/^問い合わせ内容/).fill("無効化前に入力した内容");
-        const send = page.getByRole("button", { name: "送信内容を確認", exact: true });
+        const send = page.getByRole("button", { name: "次へ", exact: true });
         await send.waitFor();
         const disabled = await accounts.request.delete(`${base}/api/accounts/${customer.id}`, { headers });
         assert.equal(disabled.status(), 204);
         const denied = page.waitForResponse(response => response.url() === `${base}/api/inquiries` && response.request().method() === "POST");
         await send.click();
-        await page.getByRole("dialog").getByRole("button", { name: "問い合わせを送信", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "送信する", exact: true }).click();
         assert.equal((await denied).status(), 403);
         await page.getByText(/このアカウントは無効化されています/).waitFor();
         assert.equal(await page.getByLabel(/^問い合わせ内容/).inputValue(), "無効化前に入力した内容");

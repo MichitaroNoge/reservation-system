@@ -58,26 +58,26 @@ async function main() {
       const originalPeople = Number(await people.inputValue());
       await people.fill(String(originalPeople + 1));
       const before = posts.length;
-      await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
+      await page.getByRole("button", { name: "次へ", exact: true }).click();
       await page.getByRole("dialog").getByText("変更希望内容", { exact: true }).waitFor();
       assert.ok((await page.getByRole("dialog").innerText()).includes(`${originalPeople + 1}名`));
       await capture(page, "change", width);
       await page.getByRole("dialog").getByRole("button", { name: "戻る", exact: true }).click();
       assert.equal(await people.inputValue(), String(originalPeople + 1));
-      assert.equal(await page.evaluate(() => document.activeElement?.textContent), "申請内容を確認");
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent), "次へ");
       await people.fill(String(originalPeople + 2));
-      await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
+      await page.getByRole("button", { name: "次へ", exact: true }).click();
       assert.ok((await page.getByRole("dialog").innerText()).includes(`${originalPeople + 2}名`));
       await page.keyboard.press("Escape");
       assert.equal(posts.length, before);
 
       if ([390, 1280].includes(width)) {
-        await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
+        await page.getByRole("button", { name: "次へ", exact: true }).click();
         // A delayed failure exercises duplicate-click protection and blocks back/escape.
         let release!: () => void;
         const hold = new Promise<void>(resolve => { release = resolve; });
         respond = async route => { await hold; await route.fulfill({ status: 503, json: { error: "検証用の送信失敗。もう一度お試しください。" } }); };
-        await page.getByRole("dialog").getByRole("button", { name: "変更を申請", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "申請する", exact: true }).click();
         await page.waitForFunction(() => !!document.querySelector('[role="dialog"] footer button:disabled'));
         await page.keyboard.press("Escape");
         assert.equal(await page.getByRole("dialog").count(), 1);
@@ -86,33 +86,33 @@ async function main() {
         await page.getByRole("dialog").getByRole("alert").waitFor();
         await capture(page, "change-failure", width);
         respond = null;
-        await page.getByRole("dialog").getByRole("button", { name: "変更を申請", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "申請する", exact: true }).click();
         await page.getByRole("heading", { name: "予約内容変更申請を受け付けました", exact: true }).waitFor();
         assert.equal(posts.at(-1)?.body.requestedPeople, originalPeople + 2);
 
         await page.goto(base + "/customer/reservations");
         await page.getByRole("button", { name: "本予約への変更申請", exact: true, disabled: false }).first().click();
-        assert.equal(await page.getByRole("button", { name: "申請内容を確認", exact: true }).isDisabled(), true);
+        assert.equal(await page.getByRole("button", { name: "次へ", exact: true }).isDisabled(), true);
         await page.getByRole("checkbox").check();
         const count = posts.length;
-        await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
+        await page.getByRole("button", { name: "次へ", exact: true }).click();
         await page.getByRole("dialog").getByText("仮予約から本予約への変更", { exact: true }).waitFor();
         await capture(page, "confirmed-change", width);
         assert.equal(posts.length, count);
         // Keep the single temporary fixture available at every viewport.
         respond = async route => route.fulfill({ json: { reservation: { id: route.request().postDataJSON().reservationId } } });
-        await page.getByRole("dialog").getByRole("button", { name: "本予約への変更を申請", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "申請する", exact: true }).click();
         await page.getByRole("heading", { name: "本予約への変更申請を受け付けました", exact: true }).waitFor();
         respond = null;
         assert.equal((posts.at(-1)?.body.cancellationPolicyAgreement as { accepted: boolean }).accepted, true);
 
         await page.goto(base + "/customer/reservations");
         await page.getByRole("button", { name: "キャンセル申請", exact: true, disabled: false }).first().click();
-        await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
+        await page.getByRole("button", { name: "次へ", exact: true }).click();
         await page.getByRole("dialog").getByText("この予約のキャンセル", { exact: true }).waitFor();
         await capture(page, "cancellation", width);
         const feeWarning = await page.getByRole("dialog").getByRole("alert").count();
-        await page.getByRole("dialog").getByRole("button", { name: /確認して申請|キャンセルを申請/ }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "申請する" }).click();
         await page.getByRole("heading", { name: "キャンセル申請を受け付けました", exact: true }).waitFor();
         assert.equal(posts.at(-1)?.body.cancellationFeeAcknowledged, !!feeWarning);
 
@@ -133,15 +133,15 @@ async function main() {
           await page.getByLabel(/^備考/).fill("確認用備考\n改行あり");
           await page.getByRole("checkbox").check();
           const count = posts.length;
-          await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
+          await page.getByRole("button", { name: "次へ", exact: true }).click();
           await page.getByRole("dialog").getByText("同意済み", { exact: true }).waitFor();
           if (group) await page.getByRole("dialog").getByText("確認旅行団体", { exact: true }).waitFor();
           await capture(page, group ? "group-booking" : "booking", width);
           assert.equal(posts.length, count);
           await page.getByRole("dialog").getByRole("button", { name: "戻る", exact: true }).click();
           assert.equal(await page.getByLabel(/^備考/).inputValue(), "確認用備考\n改行あり");
-          await page.getByRole("button", { name: "申請内容を確認", exact: true }).click();
-          await page.getByRole("dialog").getByRole("button", { name: "予約を申請", exact: true }).click();
+          await page.getByRole("button", { name: "次へ", exact: true }).click();
+          await page.getByRole("dialog").getByRole("button", { name: "申請する", exact: true }).click();
           await page.getByRole("heading", { name: "予約申請を受け付けました", exact: true }).waitFor();
         }
       }
@@ -152,20 +152,20 @@ async function main() {
       await page.locator("#subject").fill("最終確認テスト");
       await page.locator("#body").fill("送信前の確認\n二行目" + "長い文章".repeat(100));
       const count = posts.length;
-      await page.getByRole("button", { name: "送信内容を確認", exact: true }).click();
+      await page.getByRole("button", { name: "次へ", exact: true }).click();
       await page.getByRole("dialog").getByText("最終確認テスト", { exact: true }).waitFor();
       await capture(page, "inquiry", width);
       assert.equal(posts.length, count);
       await page.getByRole("dialog").getByRole("button", { name: "戻る", exact: true }).click();
       assert.equal(await page.locator("#subject").inputValue(), "最終確認テスト");
       await page.locator("#subject").fill("修正後の件名");
-      await page.getByRole("button", { name: "送信内容を確認", exact: true }).click();
+      await page.getByRole("button", { name: "次へ", exact: true }).click();
       respond = async route => route.fulfill({ status: 503, json: { error: "検証用のお問い合わせ送信失敗" } });
-      await page.getByRole("dialog").getByRole("button", { name: "問い合わせを送信", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "送信する", exact: true }).click();
       await page.getByRole("dialog").getByRole("alert").waitFor();
       const failed = posts.at(-1)!;
       respond = null;
-      await page.getByRole("dialog").getByRole("button", { name: "同じ内容で再試行", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "送信する", exact: true }).click();
       await page.getByRole("heading", { name: "お問い合わせを受け付けました", exact: true }).waitFor();
       assert.equal(posts.at(-1)?.body.requestKey, failed.body.requestKey);
       assert.equal(posts.at(-1)?.body.subject, "修正後の件名");
@@ -176,7 +176,7 @@ async function main() {
         await page.locator("#meal-date").fill("2099-12-20");
         await page.locator("#meal-start-time").fill("13:15");
         await page.locator("#inquiry-people").fill("12");
-        await page.getByRole("button", { name: "送信内容を確認", exact: true }).click();
+        await page.getByRole("button", { name: "次へ", exact: true }).click();
         await page.getByRole("dialog").getByText("12名", { exact: true }).waitFor();
         await capture(page, "availability-inquiry", width);
         await page.keyboard.press("Escape");
@@ -186,7 +186,7 @@ async function main() {
         await page.getByRole("link", { name: "この予約について問い合わせる", exact: true }).first().click();
         await page.locator("#subject").fill("予約についての確認");
         await page.locator("#body").fill("予約番号と内容を確認します。");
-        await page.getByRole("button", { name: "送信内容を確認", exact: true }).click();
+        await page.getByRole("button", { name: "次へ", exact: true }).click();
         await page.getByRole("dialog").getByText("予約番号", { exact: true }).waitFor();
         await capture(page, "reservation-inquiry", width);
 
@@ -200,9 +200,9 @@ async function main() {
         await guest.locator("#category").selectOption("other");
         await guest.locator("#subject").fill("未ログインの問い合わせ");
         await guest.locator("#body").fill("入力内容の最終確認です。");
-        await guest.getByRole("button", { name: "送信内容を確認", exact: true }).click();
+        await guest.getByRole("button", { name: "次へ", exact: true }).click();
         await capture(guest, "anonymous-inquiry", width);
-        await guest.getByRole("dialog").getByRole("button", { name: "問い合わせを送信", exact: true }).click();
+        await guest.getByRole("dialog").getByRole("button", { name: "送信する", exact: true }).click();
         await guest.getByRole("heading", { name: "お問い合わせを受け付けました", exact: true }).waitFor();
         await anonymous.close();
       }

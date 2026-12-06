@@ -163,10 +163,10 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       {locked && !busy && <p className="text-sm text-muted-foreground">重複受付を防ぐため、同じ内容で再試行します。</p>}
     </form>}</>}
     <CustomerPageActions busy={busy} dirty={!done && (isDirty || locked)} backHref={!authLoading && !user ? "/login" : done ? "/?customerMode=home" : reservation ? "/customer/reservations" : "/?customerMode=home"} backTitle={!authLoading && !user ? "ログイン画面へ戻る" : !done && reservation ? "予約一覧へ戻る" : "お手続きトップへ戻る"}>
-      {!done && ready && <Button type="submit" form="customer-inquiry-form" disabled={busy || !ready}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}{busy ? "送信しています…" : "送信内容を確認"}</Button>}
+      {!done && ready && <Button type="submit" form="customer-inquiry-form" disabled={busy || !ready}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}{busy ? "送信しています…" : "次へ"}</Button>}
       {done && user && <Button asChild><Link href="/contact/history">問い合わせ履歴を確認</Link></Button>}
     </CustomerPageActions>
-    <CustomerSubmissionReview open={!!reviewInput} onOpenChange={open => { if (!open) setReviewInput(null); }} title="お問い合わせ内容の確認" submitLabel={locked ? "同じ内容で再試行" : "問い合わせを送信"} busy={busy} disabled={!ready} onSubmit={async () => { if (reviewInput) await submit(reviewInput); }} error={error}>
+    <CustomerSubmissionReview open={!!reviewInput} onOpenChange={open => { if (!open) setReviewInput(null); }} title="お問い合わせ内容の確認" submitLabel="送信する" busy={busy} disabled={!ready} onSubmit={async () => { if (reviewInput) await submit(reviewInput); }} error={error}>
       {reviewInput && <ReviewFields rows={[
         ...(reservation ? [["予約番号", reservation] as [string, string]] : []),
         ["氏名", reviewInput.name], ["メールアドレス", reviewInput.email], ["問い合わせ種別", categories[reviewInput.category as keyof typeof categories]],

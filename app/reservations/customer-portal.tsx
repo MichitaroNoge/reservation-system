@@ -1196,7 +1196,7 @@ function CustomerConfirmedChangeForm({
           />
           <CancellationPolicyAgreement checked={accepted} onChange={setAccepted} disabled={isSubmitting} />
           {!reservation && <p role="alert" className="mt-3 text-sm text-destructive">変更対象の予約を確認できません。予約一覧から対象の予約を選び直してください。</p>}
-          <CustomerRequestSubmit error={submissionError} key={JSON.stringify([form, accepted])} title="本予約への変更申請の確認" submitLabel="本予約への変更を申請" disabled={!canSubmit || !accepted || !reservation} isSubmitting={isSubmitting} onSubmit={() => onSubmit({ accepted: true, version: cancellationPolicyVersion })} onBack={onBack} dirty={accepted || JSON.stringify(form) !== initialConfirmedForm.current}>
+          <CustomerRequestSubmit error={submissionError} key={JSON.stringify([form, accepted])} title="本予約への変更申請の確認" submitLabel="申請する" disabled={!canSubmit || !accepted || !reservation} isSubmitting={isSubmitting} onSubmit={() => onSubmit({ accepted: true, version: cancellationPolicyVersion })} onBack={onBack} dirty={accepted || JSON.stringify(form) !== initialConfirmedForm.current}>
             {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
             <ReviewFields rows={[["申請内容", "仮予約から本予約への変更"], ["キャンセルポリシー", "同意済み"]]} />
           </CustomerRequestSubmit>
@@ -2771,12 +2771,12 @@ function CustomerPortal({
                         aria-describedby={missingBookingFields.length > 0 ? "booking-missing-fields" : undefined}
                         onClick={() => setBookingReviewOpen(true)}
                       >
-                        {isSubmittingReservation ? "申請中…" : "申請内容を確認"} <Icon name="arrow" />
+                        {isSubmittingReservation ? "申請中…" : "次へ"} <Icon name="arrow" />
                       </Button>
                     </CustomerPageActions>
                   </div>
                 )}
-                {step === 4 && <CustomerSubmissionReview open={bookingReviewOpen} onOpenChange={setBookingReviewOpen} title="予約申請内容の確認" error={submissionError} submitLabel="予約を申請" busy={isSubmittingReservation} disabled={!canSubmit || !confirmedPolicyReady || !customerUser} onSubmit={submit}>
+                {step === 4 && <CustomerSubmissionReview open={bookingReviewOpen} onOpenChange={setBookingReviewOpen} title="予約申請内容の確認" error={submissionError} submitLabel="申請する" busy={isSubmittingReservation} disabled={!canSubmit || !confirmedPolicyReady || !customerUser} onSubmit={submit}>
                   <ReviewFields rows={[
                     ["利用者区分", isGroupBooking(form) ? "旅行会社様専用 団体予約" : "一般予約"], ["予約種別", form.status === STATUS.temporaryRequested ? "仮予約" : "本予約"],
                     ["利用日時", bookingFormDateTimeLabel({ ...form, endTime: bookingFormEndTime(form, menuCatalog) })], ["人数", `${form.people}名`], ["メニュー", menuSelectionLabel(form.menuItems)], ["合計金額", `¥${total.toLocaleString()}`],

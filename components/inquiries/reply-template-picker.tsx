@@ -78,7 +78,7 @@ export function ReplyTemplatePicker({ getAdminToken, onInsert, disabled }: {
         </div>
         {error && <p role="alert" className="mx-5 mt-4 text-sm text-destructive sm:mx-6">{error}</p>}
         <div className="min-h-0 overflow-y-auto px-5 sm:px-6">
-          {loading ? <p role="status" className="py-6 text-sm text-muted-foreground">定型文を読み込み中…</p> : listError ? <div className="space-y-3 py-6"><p role="alert" className="text-sm text-destructive">{listError}</p><Button type="button" variant="outline" onClick={refresh}>再読み込み</Button></div> : !templates.length ? <p className="py-6 text-sm text-muted-foreground">有効な定型文はありません。回答本文は直接入力できます。</p> : <ul className="divide-y divide-border">
+          {loading ? <p role="status" className="py-6 text-sm text-muted-foreground">定型文を読み込み中…</p> : listError ? <div className="space-y-3 py-6"><p role="alert" className="text-sm text-destructive">{listError}</p><Button type="button" variant="outline" onClick={refresh}>再読み込み</Button></div> : !templates.length ? <p className="py-6 text-sm text-muted-foreground">有効な定型文はありません。</p> : <ul className="divide-y divide-border">
             {templates.slice((page - 1) * pageSize, page * pageSize).map(template => {
               const characters = Array.from(template.body), long = characters.length > 160 || template.body.split("\n").length > 3;
               return <li key={template.id} className="py-4">

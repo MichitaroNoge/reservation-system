@@ -53,7 +53,7 @@ export function CatalogManagement({ kind, items, inactive, onSave, onDisable, on
   </Table>;
   return <ListPanel><ListToolbar><ResultCount count={items.length} /><div className="flex flex-wrap gap-2">{inactive.length > 0 && <Button type="button" variant="outline" onClick={() => setShowInactive(value => !value)}>{showInactive ? "無効を隠す" : `無効を表示 (${inactive.length})`}</Button>}<Button type="button" onClick={() => open()}><Plus className="size-4" />新規登録</Button></div></ListToolbar>
     {table(items)}{!items.length && <EmptyState title={`有効な${title}はありません`} />}
-    {showInactive && <section className="border-t border-border pt-5"><h3 className="mb-3 px-5 text-sm font-semibold">無効な{title}（{inactive.length}件）</h3>{table(inactive, true)}</section>}
+    {showInactive && <section className="border-t border-border pt-5"><h3 className="mb-3 px-5 text-sm font-semibold">無効な{title}</h3>{table(inactive, true)}</section>}
     {editing && <CatalogEditor key={editing.original?.id ?? editing.original?.name ?? "new"} title={title} kind={kind} original={editing.original} onClose={() => setEditing(null)} onSave={values => onSave(values, editing.original)} />}
   </ListPanel>;
 }

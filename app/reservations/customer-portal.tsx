@@ -173,11 +173,9 @@ function CustomerPortalHome({
         <nav aria-label="予約・お問い合わせのお手続き" className="mb-6 grid gap-3 sm:grid-cols-2">
           <Button type="button" variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left" onClick={onOpenReservation}>
             <strong className="text-base">予約申請</strong>
-            <span className="text-sm font-normal">仮予約または本予約を申し込みます</span>
           </Button>
           <Button type="button" variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left" onClick={onOpenAccount}>
             <strong className="text-base">予約確認・変更・キャンセル</strong>
-            <span className="text-sm font-normal">予約の確認、変更申請、キャンセル申請を行います</span>
           </Button>
           <Button asChild variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left">
             <Link href="/contact">
@@ -188,7 +186,6 @@ function CustomerPortalHome({
           <Button asChild variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left">
             <Link href="/contact/history">
               <strong className="text-base">問い合わせ履歴</strong>
-              <span className="text-sm font-normal">これまでのお問い合わせと店舗からの回答を確認します</span>
             </Link>
           </Button>
         </nav>
@@ -240,7 +237,7 @@ function CustomerPortalHome({
       {isLoggedIn && accountLoadError && <Alert className="border-destructive/40 text-destructive"><p>{accountLoadError}</p><Button type="button" className="mt-3" variant="outline" disabled={customerAuthLoading} onClick={onRetryAccount}>再読み込み</Button></Alert>}
       {isSettings && isLoggedIn && !customerAccount && !customerAuthLoading && !accountLoadError && (
         <div className="grid gap-3">
-          <Alert>アカウント情報の保存が完了していません。プロフィールを保存すると登録が完了します。</Alert>
+          <Alert>お客様情報を保存して登録を完了してください。</Alert>
           <AccountProfileEditor account={{ name: googleCustomer?.user?.displayName ?? "", contactPersonName: googleCustomer?.user?.displayName ?? "", contact: customerEmail, phone: "" }} onSave={onUpdateAccount} onStateChange={setProfileState} />
         </div>
       )}
@@ -248,7 +245,7 @@ function CustomerPortalHome({
       {isSettings && isLoggedIn && profileReady && (
         <Card className="p-5">
           <h3 className="font-semibold">追加の連絡先メールアドレス</h3>
-          <p className="mt-1 text-sm text-muted-foreground">確認済みのアドレスにも予約に関する案内を送信します。最大5件まで登録できます。</p>
+          <p className="mt-1 text-sm text-muted-foreground">確認済みの追加アドレスにも予約案内を送信します（最大5件）。</p>
           <div className="mt-4 grid gap-2">{contactEmails.map((item) => <div key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 [overflow-wrap:anywhere]">{item.email}</span><div className="flex items-center gap-2"><Badge variant={item.verifiedAt ? "success" : "secondary"}>{item.verifiedAt ? "確認済み" : "確認待ち"}</Badge><Button type="button" size="sm" variant="outline" disabled={contactSubmitting} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onRemoveContactEmail(item.id); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "追加連絡先を削除できませんでした。"); } finally { setContactSubmitting(false); } }}>削除</Button></div></div>)}</div>
           <Label required htmlFor="additional-contact-email" className="mt-4 block">追加するメールアドレス</Label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row"><Input aria-required={true} id="additional-contact-email" type="email" placeholder="追加するメールアドレス" value={additionalEmail} onChange={(event) => { setAdditionalEmail(event.target.value); setContactEmailError(""); }} /><Button type="button" disabled={!additionalEmail || contactSubmitting || contactEmails.length >= 5} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onAddContactEmail(additionalEmail); setAdditionalEmail(""); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "確認メールを送信できませんでした。"); } finally { setContactSubmitting(false); } }}>{contactSubmitting ? "送信中" : "確認メールを送信"}</Button></div>
@@ -488,10 +485,7 @@ function CustomerAccountAccessPanel({
   return (
     <section className="@container overflow-hidden bg-card text-card-foreground" aria-label={bookingMode === "login" ? "ログイン方法" : "新規登録方法"}>
       {inline && <div className="mb-4 grid grid-cols-2 gap-3"><Button type="button" variant={bookingMode === "login" ? "default" : "outline"} aria-pressed={bookingMode === "login"} disabled={busy} onClick={() => onBookingModeChange("login")}>ログイン</Button><Button type="button" variant={bookingMode === "register" ? "default" : "outline"} aria-pressed={bookingMode === "register"} disabled={busy} onClick={() => onBookingModeChange("register")}>新規登録</Button></div>}
-      <h1 className="px-5 pt-4 text-xl font-semibold">{bookingMode === "login" ? "ログイン" : "新規登録"}</h1>
-      <p className="px-5 pb-3 pt-2 text-sm leading-6 text-muted-foreground">
-        {bookingMode === "login" ? "メールアドレスまたはGoogleアカウントでログインしてください。" : "メールアドレスまたはGoogleアカウントで新規登録できます。"}
-      </p>
+      <h1 className="px-5 py-4 text-xl font-semibold">{bookingMode === "login" ? "ログイン" : "新規登録"}</h1>
       <div className="grid border-t @min-[640px]:grid-cols-2">
       <div className="min-w-0 @min-[640px]:border-r">
       {bookingMode === "login" && <div>
@@ -751,7 +745,6 @@ function CustomerAccountAccessPanel({
       <section className="order-first grid min-w-0 content-start gap-4 border-b p-5 sm:p-6 @min-[640px]:order-last @min-[640px]:border-b-0" aria-label={bookingMode === "login" ? "Googleアカウントでログイン" : "Googleアカウントで登録"}>
         <h3 className="text-base font-semibold">{bookingMode === "login" ? "Googleアカウントでログイン" : "Googleアカウントで登録"}</h3>
         <GoogleCustomerButton registration={bookingMode === "register"} />
-        {bookingMode === "register" && <p className="text-sm leading-6 text-muted-foreground">Googleで認証した後、お客様情報を登録します。パスワードの入力は不要です。</p>}
       </section>
       </div>
       {!inline && <div className="border-t p-5 text-sm sm:p-6">
@@ -1317,7 +1310,7 @@ function CustomerChangeRequestForm({
               />
             </FormField>
           </div>
-          {pendingRequest && notice && <p className="mt-3 text-sm text-muted-foreground">受付済みの変更内容です。案内を確認して申請すると、この申請の確認記録を更新します。</p>}
+          {pendingRequest && notice && <p className="mt-3 text-sm text-muted-foreground">受付済みの変更申請を再確認します。</p>}
           <CustomerRequestSubmit error={submissionError} key={JSON.stringify(form)} notice={notice} disabled={!canSubmit || dateBlocked || !Number.isInteger(form.requestedPeople) || form.requestedPeople < 1 || form.requestedPeople > 999} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack} dirty={JSON.stringify(form) !== initialForm.current}>
             {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
             <h2 className="mt-4 font-semibold">変更希望内容</h2>

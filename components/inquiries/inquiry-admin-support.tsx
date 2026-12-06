@@ -50,7 +50,7 @@ export function InquiryAdminSupport({ detail, busy, error, success, onRetryRecei
       <DialogContent ref={historyContent} className="max-w-3xl p-5 sm:p-6" onInteractOutside={event => { if (busy) event.preventDefault(); }}>
         <div className="mb-5 flex items-start justify-between gap-3"><div><DialogTitle>回答履歴</DialogTitle><DialogDescription className="sr-only">過去の回答とメール配送状況</DialogDescription></div><Button type="button" variant="ghost" size="icon" aria-label="回答履歴を閉じる" disabled={busy} onClick={() => onHistoryOpenChange(false)}><X /></Button></div>
         {feedback}
-        {!!pending.length && <p className="mb-4 text-sm leading-6 text-muted-foreground">送信待ち・送信中のメールは自動で処理されます。失敗した場合や状況が長く変わらない場合は、対象のメールを再試行できます。初回から23時間、または試行回数の上限に達した場合は、送信履歴を確認して結果を記録してください。</p>}
+        {!!pending.length && <p className="mb-4 text-sm leading-6 text-muted-foreground">送信失敗・停滞時は再試行できます。再試行できない場合は、送信履歴を確認して結果を記録してください。</p>}
         {!detail.replies.length ? <p className="text-sm text-muted-foreground">回答履歴はまだありません。</p> : <InquiryConversation detail={detail} admin onlyReplies replyActions={reply => <InquiryReplyActions reply={reply} busy={busy} error={error} onRetry={onRetryReply} onResolve={onResolveReply} allowPendingRecovery restoreFocus={() => historyContent.current?.focus()} />} />}
         <div className="mt-5 flex justify-end"><Button type="button" variant="outline" disabled={busy} onClick={() => onHistoryOpenChange(false)}>閉じる</Button></div>
       </DialogContent>

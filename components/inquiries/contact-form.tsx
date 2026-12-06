@@ -138,8 +138,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
           {!reservation && <option value="">選択してください</option>}{Object.entries(categories).map(([key, label]) =>
           <option key={key} value={key}>{label}</option>)}</Select>{fieldError("category")}</div>
       {category && (availability ? <fieldset className="space-y-4">
-        <legend className="text-sm font-medium">ご希望の食事日時・人数</legend>
-        <p className="text-xs text-muted-foreground">日時は日本時間で入力してください。</p>
+        <legend className="text-sm font-medium">食事日時・人数（日本時間）</legend>
         <div className="grid min-w-0 gap-4 sm:grid-cols-3">
           <div className="min-w-0"><Label htmlFor="meal-date" required>食事日 </Label>
             <Input aria-required={true} {...register("mealDate", { onBlur: () => { void trigger("mealDate"); } })} id="meal-date" type="date" min={minimumMealDate} onFocus={() => setMinimumMealDate(inquiryToday())} required className="mt-2 min-w-0" readOnly={locked} aria-invalid={!!errors.mealDate} aria-describedby={errors.mealDate ? "mealDate-error" : undefined} />{fieldError("mealDate")}</div>

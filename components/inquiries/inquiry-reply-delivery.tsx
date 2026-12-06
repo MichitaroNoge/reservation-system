@@ -72,7 +72,7 @@ function InquiryReplyResolution({ replyId, busy, error, onResolve, restoreFocus 
     <DialogTrigger asChild><Button ref={trigger} type="button" variant="outline" disabled={busy}>送信結果</Button></DialogTrigger>
     <DialogContent className="p-5" onInteractOutside={event => { if (busy) event.preventDefault(); }} onCloseAutoFocus={event => { event.preventDefault(); if (trigger.current?.isConnected) trigger.current.focus(); else restoreFocus(); }}>
       <DialogTitle>メールの送信結果を記録</DialogTitle>
-      <DialogDescription className="mt-2">Resendの送信履歴を確認してください。この操作ではメールを再送しません。保存した回答は回答履歴に残ります。</DialogDescription>
+      <DialogDescription className="mt-2">Resendの送信履歴に基づいて結果を記録します。メールは再送しません。</DialogDescription>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       <div className="mt-4"><FormField label="確認した結果" required><Select value={outcome} disabled={busy} onChange={event => { setOutcome(event.target.value as "sent" | "not_sent"); setChecked(false); }}><option value="not_sent">メール送信を終了し、履歴での回答を継続する</option><option value="sent">Resendで送信済みであることを確認した</option></Select></FormField></div>
       <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" aria-required="true" className="mt-1 size-4" checked={checked} disabled={busy} onChange={event => setChecked(event.target.checked)} /><span>送信履歴を確認しました。メールを再送せず、この結果を記録します。<FieldRequirement required /></span></label>

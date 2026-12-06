@@ -59,7 +59,6 @@ export function ReplyTemplateManagement({ getAdminToken }: { getAdminToken: () =
   return <>
     <ListPanel>
       <ListToolbar>
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground">回答本文に挿入する定型文を登録します。</p>
         <ResultCount count={templates.length} loading={loading} error={!!error} />
         <Button variant="outline" size="icon" aria-label="テンプレートを再読み込み" disabled={loading || opening} onClick={() => setReload(v => v + 1)}><RefreshCw className={loading ? "size-4 animate-spin" : "size-4"} /></Button>
         <Button disabled={loading || opening} onClick={() => void open()}><Plus className="size-4" />新規登録</Button>

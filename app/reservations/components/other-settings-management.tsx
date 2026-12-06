@@ -49,17 +49,16 @@ export function OtherSettingsManagement({ getAdminToken }: { getAdminToken: () =
   return <section aria-label="受け入れ設定" className="rounded-lg border border-border bg-card p-5 text-card-foreground">
     {loading ? <p role="status" className="mt-4 text-sm text-muted-foreground">設定を読み込み中…</p> : loaded && <form onSubmit={save} className="grid min-w-0 max-w-6xl gap-5">
       <div className="grid max-w-3xl gap-2"><Label required={false} htmlFor="acceptance-capacity" className="text-sm font-medium">全体の受入上限（人数）</Label>
-        <p id="capacity-help" className="text-sm text-muted-foreground">共有スペースを含め、同じ時間帯に受け入れられる合計人数です。空欄は未設定です。</p>
+        <p id="capacity-help" className="text-sm text-muted-foreground">共有スペースを含む同時利用人数。空欄は上限未設定。</p>
         <Input aria-required={false} id="acceptance-capacity" type="number" min={0} max={99999} step={1} inputMode="numeric" disabled={isSubmitting} aria-invalid={!!errors.acceptanceCapacity} aria-describedby="capacity-help capacity-error" {...register("acceptanceCapacity", { setValueAs: value => value === "" || value === null ? null : Number(value), onChange: () => setSuccess(false) })} />
         {errors.acceptanceCapacity && <p id="capacity-error" role="alert" className="text-sm text-destructive">{errors.acceptanceCapacity.message}</p>}
       </div>
-      <div className="grid max-w-3xl gap-2 border-t border-border pt-5"><Label required htmlFor="reservation-lead-days" className="text-sm font-medium">予約・変更申請の締切（日数）</Label><ul id="lead-days-help" className="list-disc space-y-1 pl-5 text-sm text-muted-foreground"><li>利用日の何日前まで予約・変更申請を受け付けるか指定します。</li><li>予約変更は、変更前・変更後の利用日の両方に適用します。</li><li>キャンセル料の対象外で人数だけを変更する場合は、前日まで申請できます。</li></ul><Input aria-required={true} id="reservation-lead-days" type="number" min={0} max={365} step={1} inputMode="numeric" disabled={isSubmitting} aria-invalid={!!errors.reservationLeadDays} aria-describedby="lead-days-help lead-days-error" {...register("reservationLeadDays", {valueAsNumber:true,onChange:()=>setSuccess(false)})} />{errors.reservationLeadDays && <p id="lead-days-error" role="alert" className="text-sm text-destructive">{errors.reservationLeadDays.message}</p>}</div>
+      <div className="grid max-w-3xl gap-2 border-t border-border pt-5"><Label required htmlFor="reservation-lead-days" className="text-sm font-medium">予約・変更申請の締切（利用日の何日前）</Label><ul id="lead-days-help" className="list-disc space-y-1 pl-5 text-sm text-muted-foreground"><li>予約変更は、変更前・変更後の利用日の両方に適用します。</li><li>キャンセル料の対象外で人数だけを変更する場合は、前日まで申請できます。</li></ul><Input aria-required={true} id="reservation-lead-days" type="number" min={0} max={365} step={1} inputMode="numeric" disabled={isSubmitting} aria-invalid={!!errors.reservationLeadDays} aria-describedby="lead-days-help lead-days-error" {...register("reservationLeadDays", {valueAsNumber:true,onChange:()=>setSuccess(false)})} />{errors.reservationLeadDays && <p id="lead-days-error" role="alert" className="text-sm text-destructive">{errors.reservationLeadDays.message}</p>}</div>
       <section className="min-w-0 border-t border-border pt-5">
-        <div className="flex items-center gap-3"><h3 className="text-sm font-semibold">受入不可の日時</h3><span className="text-xs tabular-nums text-muted-foreground">{fields.length}件</span></div>
+        <h3 className="text-sm font-semibold">受入不可の日時</h3>
         <p className="mt-2 text-sm text-muted-foreground">予約時間と重なる場合は承認できません。</p><p className="mt-1 text-sm text-muted-foreground">終日は当日0:00〜翌日0:00（日本時間）で指定してください。</p>
         {!fields.length && <p className="mt-3 text-sm text-muted-foreground">受入不可の日時は設定されていません。</p>}
         {!!fields.length && <div className="mt-3 min-w-0">
-          <p className="mb-2 text-xs text-muted-foreground xl:hidden">表は左右にスクロールできます。</p>
           <Table density="compact" className="min-w-[820px] table-fixed" aria-label="受入不可の日時">
             <TableHeader><TableRow>
               <TableHead scope="col" className="w-12">No.</TableHead>
@@ -87,7 +86,7 @@ export function OtherSettingsManagement({ getAdminToken }: { getAdminToken: () =
         {errors.blockedPeriods?.root?.message && <p role="alert" className="text-sm text-destructive">{errors.blockedPeriods.root.message}</p>}
         <Button type="button" variant="outline" className="mt-3 min-h-11" disabled={isSubmitting || fields.length >= 200} onClick={() => { append({ start: "", end: "", reason: "" }); setSuccess(false); }}><Plus className="size-4" />日時を追加</Button>
       </section>
-      <div role="status" className="text-sm text-muted-foreground">{isDirty ? "保存していない変更があります。" : "保存済みの設定を表示しています。"}</div><AdminActions><Button type="submit" disabled={isSubmitting || !isDirty}>{isSubmitting ? "保存中…" : "保存する"}</Button></AdminActions>
+      {isDirty && <p role="status" className="text-sm text-muted-foreground">未保存の変更があります。</p>}<AdminActions><Button type="submit" disabled={isSubmitting || !isDirty}>{isSubmitting ? "保存中…" : "保存する"}</Button></AdminActions>
     </form>}
     {error && <div role="alert" className="mt-4 text-sm text-destructive"><p>{error}</p><Button type="button" variant="outline" className="mt-2 min-h-11" disabled={isSubmitting} onClick={() => leave(() => setAttempt(value => value + 1))}>再読み込み</Button></div>}
     {success && <p role="status" className="mt-4 text-sm text-success">設定を保存しました。</p>}

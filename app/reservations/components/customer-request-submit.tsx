@@ -31,7 +31,6 @@ export function CustomerRequestSubmit({ notice = null, cancellation = false, dis
     <CustomerSubmissionReview open={open} onOpenChange={setOpen} title={title ?? (cancellation ? "キャンセル申請内容の確認" : "予約内容変更申請の確認")} submitLabel={label} busy={isSubmitting} disabled={disabled} onSubmit={() => onSubmit(Boolean(notice))} error={error}>
       {children}
       {warning}
-      <p className="my-4 text-sm text-muted-foreground">申請内容は管理者が確認します。</p>
     </CustomerSubmissionReview>
   </div>;
 }

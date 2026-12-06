@@ -2685,17 +2685,14 @@ function ReservationDrawer({
     ? ([
         !r.menuItems?.length && {
           title: "メニュー未確定",
-          text: "予約内容を編集してメニューを確定してください。",
         },
         !reservationAssignments(r).length && {
           title: "店舗未割当",
-          text: "店舗割当を編集して担当店舗を割り当ててください。",
         },
         !r.confirmationContactedAt && {
           title: "未確認連絡",
-          text: "お客様へ確認連絡を行い、連絡済みにしてください。",
         },
-      ].filter(Boolean) as { title: string; text: string }[])
+      ].filter(Boolean) as { title: string }[])
     : [];
   useEffect(() => {
     // Reset on reservation identity/status changes; a refreshed catalog must not discard a draft.
@@ -2729,7 +2726,7 @@ function ReservationDrawer({
   const target = <p className="break-words text-sm">{r.id} / {r.customer}<br />{reservationDateTimeLabel(r)}・{r.people}名</p>;
   const decideStatus = (status: Status, options?: { manualReason?: string }) => void confirm({
     title: status === STATUS.cancelled ? "キャンセルを確定しますか？" : "予約の状態を変更しますか？",
-    description: <>{statusLabel(r.status)} → {statusLabel(status)}{options?.manualReason && <p className="mt-2">理由：{options.manualReason}</p>}<p className="mt-2">通知メールは既存の送信設定に従って処理されます。</p></>,
+    description: <>{statusLabel(r.status)} → {statusLabel(status)}{options?.manualReason && <p className="mt-2">理由：{options.manualReason}</p>}</>,
     details: target, confirmLabel: status === STATUS.cancelled ? "キャンセルする" : status === STATUS.visited ? "来店済みにする" : "変更する", destructive: status === STATUS.cancelled,
     onConfirm: async () => { if (!await updateStatus(r.id, status, options)) return false; setIsManualStatusOpen(false); setManualStatusReason(""); if (status === STATUS.cancelled) onClose(); },
   });
@@ -2780,7 +2777,6 @@ function ReservationDrawer({
                     {nextActionComments.map((comment) => (
                       <div className="grid gap-1 border-l-2 border-warning pl-3 text-sm" key={comment.title}>
                         <strong>{comment.title}</strong>
-                        <span>{comment.text}</span>
                       </div>
                     ))}
                   </div>

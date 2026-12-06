@@ -225,7 +225,7 @@ function InquiryAdminDetail({ number, getAdminToken, onClose, onOpenReservation,
             onRefresh={refreshDelivery} onHistory={() => { setSupportFeedback({ error: "", success: "" }); setHistoryOpen(true); }}
             onRetry={id => mutate(`/replies/${id}/retry`, {}, "main")}
             onResolve={(id, outcome) => mutate(`/replies/${id}/resolve`, { outcome, revision: detail.inquiry.revision, confirmed: true }, "main")} />
-          {hasDraft && <p className="mt-4 text-sm text-muted-foreground">入力中の下書きは保持しています。メールの送信完了、または送信結果の確認・記録後に入力を再開できます。</p>}
+          {hasDraft && <p className="mt-4 text-sm text-muted-foreground">下書きは保持されています。送信結果の確定後に編集できます。</p>}
         </> : <>
         <form id="inquiry-reply-form" aria-label="回答を作成" onSubmit={form.handleSubmit(() => { if (!busy && pending.length === 0) setConfirm(true); })} noValidate className="space-y-4">
           <div>
@@ -243,7 +243,7 @@ function InquiryAdminDetail({ number, getAdminToken, onClose, onOpenReservation,
         <Dialog open={confirm} onOpenChange={open => { if (!busy) setConfirm(open); }}>
           <DialogContent className="p-5" onCloseAutoFocus={event => { if (showResult) { event.preventDefault(); resultRef.current?.focus({ preventScroll: true }); } }}>
             <DialogTitle className="font-semibold">回答メールを送信しますか？</DialogTitle>
-            <DialogDescription className="mt-2 break-all text-sm text-muted-foreground">{detail.inquiry.email} に以下の回答を送信します。メール送信に失敗した場合も回答は保存され、ログイン済みのお客様は履歴画面で確認できます。</DialogDescription>
+            <DialogDescription className="mt-2 break-all text-sm text-muted-foreground">{detail.inquiry.email} に送信します。メール送信に失敗しても回答は履歴に保存されます。</DialogDescription>
             {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
             <p className="mt-4 break-words font-medium">{form.getValues("subject")}</p>
             <p className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap break-words text-sm">{form.getValues("body")}</p>
@@ -262,7 +262,7 @@ function InquiryAdminDetail({ number, getAdminToken, onClose, onOpenReservation,
       <Dialog open={closeAction !== null} onOpenChange={open => { if (!open) setCloseAction(null); }}>
         <DialogContent className="p-5 sm:p-6">
           <DialogTitle className="font-semibold">入力中の回答をどうしますか？</DialogTitle>
-          <DialogDescription className="mt-2 text-sm text-muted-foreground">下書きを残すと、同じ問い合わせを開いたときに再開できます。画面の再読み込み・ログアウトで下書きは消えます。</DialogDescription>
+          <DialogDescription className="mt-2 text-sm text-muted-foreground">残した下書きも、再読み込み・ログアウトで消えます。</DialogDescription>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <Button variant="outline" className="min-h-11" onClick={() => setCloseAction(null)}>入力に戻る</Button>
             <Button variant="destructive" className="min-h-11" onClick={() => { const target = closeAction; drafts.delete(number); setCloseAction(null); leave(target?.reservation); }}>破棄して閉じる</Button>

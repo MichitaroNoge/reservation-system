@@ -58,7 +58,6 @@ export function StoreAssignmentForm({ reservation, stores, disabled = false, all
   return <><form aria-label="店舗別の割当人数" onSubmit={submit} noValidate>
     <div className="grid gap-4 p-5">
       <p className="text-sm font-medium">店舗別の割当人数<FieldRequirement required={!allowUnassigned} /></p>
-      <p className="text-sm text-muted-foreground">利用しない店舗は0名にしてください。</p>
       {!fields.length && <p role="status" className="text-sm text-warning">有効な店舗がありません。マスタ・設定で店舗を登録してください。</p>}
       {fields.map((field, index) => <div key={field.id}>
         <FormField label={`${field.store}${stores.some(store => store.name === field.store) ? "" : saved.some(assignment => assignment.store === field.store) ? "（現在の割当）" : "（選択不可）"} の人数`} error={errors.assignments?.[index]?.people?.message}>

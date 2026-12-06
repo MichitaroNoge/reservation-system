@@ -1268,7 +1268,6 @@ function CustomerChangeRequestForm({
             onFormChange={onFormChange}
           />
           {policyError && <p role="alert" className="text-sm text-destructive">{policyError}</p>}
-          {policy && <p className="text-sm text-muted-foreground">キャンセル料の対象外で、人数だけを変更する場合は前日まで申請できます。その他の変更は、変更前・変更後とも利用日の{policy.days}日前までに申請してください。</p>}
           {!reservation && <p role="alert" className="text-sm text-destructive">変更対象の予約を確認できません。予約IDを確認してください。</p>}
           {reservation && form.requestedDate && minimumDate && dateBlocked && <p role="alert" className="text-sm text-destructive">この変更は変更前・変更後とも利用日が{minimumDate}以降の場合に申請できます。</p>}
           <div className="form-fields reservation-date-fields">
@@ -1309,7 +1308,7 @@ function CustomerChangeRequestForm({
             }
           />
           <div className="form-fields single">
-            <FormField label="変更理由">
+            <FormField label="備考" required={false}>
               <Textarea className="mt-2"
                 value={form.reason}
                 onChange={(event) =>
@@ -1322,7 +1321,7 @@ function CustomerChangeRequestForm({
           <CustomerRequestSubmit error={submissionError} key={JSON.stringify(form)} notice={notice} disabled={!canSubmit || dateBlocked || !Number.isInteger(form.requestedPeople) || form.requestedPeople < 1 || form.requestedPeople > 999} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack} dirty={JSON.stringify(form) !== initialForm.current}>
             {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
             <h2 className="mt-4 font-semibold">変更希望内容</h2>
-            <ReviewFields rows={[["変更希望日", form.requestedDate], ["開始時間", form.requestedStartTime], ["人数", `${form.requestedPeople}名`], ["メニュー", menuSelectionLabel(form.requestedMenuItems)], ["変更理由", form.reason.trim()]]} />
+            <ReviewFields rows={[["変更希望日", form.requestedDate], ["開始時間", form.requestedStartTime], ["人数", `${form.requestedPeople}名`], ["メニュー", menuSelectionLabel(form.requestedMenuItems)], ["備考", form.reason.trim()]]} />
           </CustomerRequestSubmit>
         </div>
       )}
@@ -2485,9 +2484,9 @@ function CustomerPortal({
                 <BookingSteps currentStep={step} />
                 {step === 1 && (
                   <div className="form-body narrow reservation-type-step">
-                    <h1>利用者区分を選択</h1>
-                    <fieldset className="reservation-type-options">
-                      <legend>利用者区分<FieldRequirement required /></legend>
+                    <h1 id="booking-category-heading" className="sr-only">利用者区分</h1>
+                    <fieldset aria-labelledby="booking-category-heading booking-category-requirement" className="reservation-type-options">
+                      <legend id="booking-category-requirement"><FieldRequirement required /></legend>
                       <button aria-pressed={(form.bookingType ?? "individual") === "individual"}
                         type="button"
                         className={
@@ -2552,9 +2551,9 @@ function CustomerPortal({
                 )}
                 {step === 2 && (
                   <div className="form-body narrow reservation-type-step">
-                    <h1>予約種別を選択</h1>
-                    <fieldset className="reservation-type-options">
-                      <legend>予約種別<FieldRequirement required /></legend>
+                    <h1 id="booking-type-heading" className="sr-only">予約種別</h1>
+                    <fieldset aria-labelledby="booking-type-heading booking-type-requirement" className="reservation-type-options">
+                      <legend id="booking-type-requirement"><FieldRequirement required /></legend>
                       <button aria-pressed={form.status === STATUS.confirmedRequested}
                         type="button"
                         className={

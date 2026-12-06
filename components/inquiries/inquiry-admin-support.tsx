@@ -46,7 +46,7 @@ export function InquiryAdminSupport({ detail, busy, error, success, onRetryRecei
       </DialogContent>
     </Dialog>
     <Dialog open={historyOpen} onOpenChange={value => { if (!busy) { if (value) onOpen(); onHistoryOpenChange(value); } }}>
-      <DialogTrigger asChild><Button type="button" variant="outline" size="sm" disabled={busy}><History aria-hidden="true" />回答履歴（{detail.replies.length}件）</Button></DialogTrigger>
+      <DialogTrigger asChild><Button type="button" variant="outline" size="sm" disabled={busy}><History aria-hidden="true" />回答履歴</Button></DialogTrigger>
       <DialogContent ref={historyContent} className="max-w-3xl p-5 sm:p-6" onInteractOutside={event => { if (busy) event.preventDefault(); }}>
         <div className="mb-5 flex items-start justify-between gap-3"><div><DialogTitle>回答履歴</DialogTitle><DialogDescription className="sr-only">過去の回答とメール配送状況</DialogDescription></div><Button type="button" variant="ghost" size="icon" aria-label="回答履歴を閉じる" disabled={busy} onClick={() => onHistoryOpenChange(false)}><X /></Button></div>
         {feedback}

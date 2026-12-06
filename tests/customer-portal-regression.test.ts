@@ -17,7 +17,7 @@ test("customer reservation portal keeps account booking choices", async () => {
   for (const requiredText of [
     "ログイン",
     "アカウント登録",
-    "利用者区分を選択",
+    "利用者区分",
     "次へ",
     "一般予約",
     "予約確認",

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ListPagination } from "@/components/ui/list-pagination";
-import { ListPanel, ListToolbar, ResultCount } from "@/components/ui/management-layout";
+import { ListPanel } from "@/components/ui/management-layout";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +42,7 @@ export function ContactHistory({ number }: { number?: string }) {
   </div> : detail ? <div className="space-y-5">
     <InquiryContent detail={detail} />
   </div> : data ? <>
-    <ListPanel aria-label="問い合わせ履歴一覧"><ListToolbar><ResultCount count={data.total} /></ListToolbar>
+    <ListPanel aria-label="問い合わせ履歴一覧">
       <ul className="divide-y divide-border md:hidden" aria-label="お問い合わせ">
         {data.inquiries.map(i => <li key={i.number}>
           <Link href={`/contact/history/${encodeURIComponent(i.number)}`} onClick={remember} className="block min-w-0 space-y-3 p-4 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">

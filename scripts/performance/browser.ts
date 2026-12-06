@@ -42,7 +42,7 @@ async function main() {
       console.log(name, JSON.stringify(samples.map(({ scripts: _scripts, ...sample }) => { void _scripts; return sample; })));
     };
     if (!actionsOnly) {
-    await cold("reservation-entry", "/reserve", page => page.getByRole("heading", { name: "利用者区分を選択", exact: true }).waitFor());
+    await cold("reservation-entry", "/reserve", page => page.getByRole("heading", { name: "利用者区分", exact: true }).waitFor());
     await cold("customer-login", "/login", page => page.getByRole("button", { name: "ログイン", exact: true }).last().waitFor());
     await cold("contact", "/contact", page => page.getByRole("heading").first().waitFor());
     await cold("admin-login", "/", page => page.getByText("管理画面ログイン", { exact: true }).waitFor());

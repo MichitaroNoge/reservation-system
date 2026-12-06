@@ -2196,7 +2196,7 @@ function ReservationChangeRequestPage({
                 <th>お客様</th>
                 <th>現在の内容</th>
                 <th>希望内容</th>
-                <th>理由</th>
+                <th>備考</th>
                 <th />
               </tr>
             </thead>

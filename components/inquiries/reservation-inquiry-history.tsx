@@ -52,8 +52,7 @@ export function ReservationInquiryHistory({ reservationNumber, audience, getToke
     return () => { cancelled = true; controller.abort(); };
   }, [reservationNumber, audience, page, reload]);
   return <div className="space-y-4 text-sm">
-    <div className="flex items-center justify-between gap-3">
-      <p className="text-muted-foreground" aria-live="polite">{loading ? "履歴を読み込み中…" : error ? "履歴を取得できませんでした。" : `問い合わせ ${data?.total ?? 0}件`}</p>
+    <div className="flex justify-end">
       <Button type="button" variant="ghost" size="icon" aria-label="やり取りの履歴を再読み込み" disabled={loading} onClick={() => setReload(value => value + 1)}><RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} /></Button>
     </div>
     {error ? <p role="alert" className="text-destructive">{error}</p> : loading ? <p role="status">問い合わせを読み込んでいます。</p> : !data?.inquiries.length ? <p className="py-5 text-center text-muted-foreground">この予約についての問い合わせはまだありません。</p> : <>

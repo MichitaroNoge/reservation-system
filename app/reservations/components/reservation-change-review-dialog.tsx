@@ -45,17 +45,16 @@ export function ReservationChangeReviewDialog({ request, reservation: r, onClose
           <Button id="change-review-close" type="button" variant="ghost" size="icon" aria-label="閉じる" onClick={onClose}><Icon name="close" /></Button>
         </header>
         <div className="min-h-0 overflow-y-auto p-5">
-          <div className="mb-5"><ReservationHistoryButton reservationId={request.reservationId} getAdminToken={getAdminToken} /></div>
-          <section aria-labelledby="change-review-heading">
-            <h3 id="change-review-heading" className="font-semibold">変更前・変更後 <span className="text-sm text-primary">{rows.filter((row) => row.changed).length}項目の変更</span></h3>
-            <p className="mt-1 text-sm text-muted-foreground">申請日時：{dateTimeMinuteLabel(request.requestedAt)}</p>
-            <div className="mt-4 overflow-x-auto rounded-md border border-border">
-              <table className="w-full min-w-[420px] table-fixed text-left text-sm">
-                <thead className="bg-muted"><tr><th className="w-24 p-3">項目</th><th className="p-3">変更前</th><th className="p-3">変更後（希望）</th></tr></thead>
-                <tbody>{rows.map((row) => <tr key={row.label} className={row.changed ? "border-t border-border bg-accent/40" : "border-t border-border"}><th className="p-3 align-top font-medium">{row.label}<span className={row.changed ? "mt-1 block text-xs text-primary" : "mt-1 block text-xs text-muted-foreground"}>{row.changed ? "変更あり" : "変更なし"}</span></th><td className="break-words p-3 align-top">{row.before}</td><td className={"break-words p-3 align-top " + (row.changed ? "font-semibold text-primary" : "")}>{row.after}</td></tr>)}</tbody>
+          <div className="mb-4"><ReservationHistoryButton reservationId={request.reservationId} getAdminToken={getAdminToken} /></div>
+          <section aria-label="変更申請内容">
+            <p className="text-sm text-muted-foreground">申請日時：{dateTimeMinuteLabel(request.requestedAt)}</p>
+            <div className="mt-3 overflow-x-auto rounded-md border border-border">
+              <table aria-label="予約変更の比較" className="w-full min-w-[420px] table-fixed text-left text-sm">
+                <thead className="bg-muted"><tr><th scope="col" className="w-20 px-3 py-2">項目</th><th scope="col" className="px-3 py-2">変更前</th><th scope="col" className="px-3 py-2">変更後（希望）</th></tr></thead>
+                <tbody>{rows.map((row) => <tr key={row.label} className={row.changed ? "border-t border-border bg-accent/40" : "border-t border-border"}><th scope="row" className="px-3 py-2 align-top font-medium">{row.label}</th><td className="break-words px-3 py-2 align-top">{row.before}</td><td className={"break-words px-3 py-2 align-top " + (row.changed ? "font-semibold text-primary" : "text-muted-foreground")}>{row.changed ? row.after : <><span aria-hidden="true">—</span><span className="sr-only">変更なし</span></>}</td></tr>)}</tbody>
               </table>
             </div>
-            <div className="mt-4"><h4 className="text-sm font-medium">変更理由</h4><p className="mt-1 whitespace-pre-wrap break-words text-sm">{request.reason || "記載なし"}</p></div>
+            <div className="mt-4"><h4 className="text-sm font-medium">備考</h4><p className="mt-1 whitespace-pre-wrap break-words text-sm">{request.reason || "—"}</p></div>
           </section>
           <section className="mt-6 border-t border-border pt-5"><h3 className="font-semibold">予約の基本情報（現在）</h3>
             {!r && <p role="status" className="mt-2 text-sm text-muted-foreground">予約の基本情報を取得できません。申請時の顧客情報を表示しています。</p>}

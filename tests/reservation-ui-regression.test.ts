@@ -1,4 +1,5 @@
 import { approvalDecision } from "../lib/reservation-availability";
+import { adminViews } from "../lib/admin-read-model";
 import {reservationPageSource} from "./reservation-page-source";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -79,7 +80,6 @@ test("reservation and cancellation approval screens stay separated", async () =>
   const commonSource = await readFile(path.join(process.cwd(), "app", "reservations", "components", "common.tsx"), "utf8");
   const formatterSource = await readFile(path.join(process.cwd(), "app", "reservations", "formatters.ts"), "utf8");
   const styleSource = (await Promise.all(["globals.css", "legacy.css"].map(file => readFile(path.join(process.cwd(), "app", file), "utf8")))).join("\n");
-  const typeSource = await readFile(path.join(process.cwd(), "app", "reservations", "types.ts"), "utf8");
   const customerManagementSource = await readFile(path.join(process.cwd(), "app", "reservations", "components", "customer-management.tsx"), "utf8");
   const storeManagementSource = await readFile(path.join(process.cwd(), "app", "reservations", "components", "store-management.tsx"), "utf8");
   const menuManagementSource = await readFile(path.join(process.cwd(), "app", "reservations", "components", "menu-management.tsx"), "utf8");
@@ -88,7 +88,8 @@ test("reservation and cancellation approval screens stay separated", async () =>
   const dataConnectMutationsSource = await readFile(path.join(process.cwd(), "dataconnect", "reservation", "mutations.gql"), "utf8");
   const resendClientSource = await readFile(path.join(process.cwd(), "lib", "email", "resend-email-client.ts"), "utf8");
 
-  assert.match(typeSource, /"reservationApprovals"\s*\|\s*"cancellationApprovals"/);
+  assert.ok(adminViews.includes("reservationApprovals"));
+  assert.ok(adminViews.includes("cancellationApprovals"));
   assert.match(pageSource, /title="予約の承認"[\s\S]*setView\("reservationApprovals"\)/);
   assert.match(pageSource, /title="キャンセルの承認"[\s\S]*setView\("cancellationApprovals"\)/);
   assert.match(pageSource, /title="本予約変更承認"[\s\S]*setView\("confirmedReservationRequests"\)/);

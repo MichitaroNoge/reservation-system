@@ -1,4 +1,15 @@
 import type { Reservation, ReservationChangeRequest } from "./domain";
+
+export const adminViews = [
+    "dashboard", "reservations", "reservationApprovals", "cancellationApprovals",
+    "confirmedReservationRequests", "reservationChangeRequests", "confirmationContacts",
+    "masters", "customers", "stores", "menus", "emailTemplates", "otherSettings",
+    "googleCalendarSettings", "storeAssignments", "bookingReminders", "menuReminders",
+    "reservationCalendar", "inquiries", "inquiryReplyTemplates", "reservationNotifications",
+    "administrators", "outboundSettings",
+] as const;
+export type AdminView = (typeof adminViews)[number];
+
 export type AdminSummary = {
     today: number;
     month: number;

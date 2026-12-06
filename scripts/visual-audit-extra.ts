@@ -68,9 +68,9 @@ export async function auditExtraScreens({ context, prepare, capture, attempt }: 
       await member.getByRole("button", { name: title, exact: true }).and(member.locator(":enabled")).first().click();
       await capture(member, `member-${name}-request`);
       if (name === "cancellation") {
-        await member.getByRole("button", { name: "キャンセルを申請する", exact: true }).click();
+        await member.getByRole("button", { name: "次へ", exact: true }).click();
         await member.getByRole("dialog").waitFor(); await capture(member, "member-cancellation-confirm");
-        await member.getByRole("dialog").getByRole("button", { name: /キャンセルを申請する|確認して申請する/ }).click();
+        await member.getByRole("dialog").getByRole("button", { name: "申請する" }).click();
         await member.getByRole("heading", { name: "キャンセル申請を受け付けました", exact: true }).waitFor(); await capture(member, "member-cancellation-complete");
       }
     });

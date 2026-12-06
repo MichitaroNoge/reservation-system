@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CustomerPageActions } from "@/components/ui/customer-page-layout";
+import { CustomerSubmissionReview, ReviewFields } from "@/components/ui/customer-submission-review";
 import { useCustomerSession } from "@/app/reservations/hooks/use-customer-session";
 import { loadCustomerAccount } from "@/app/reservations/hooks/use-customer-account";
 import { ApiRequestError, requestJson } from "@/app/reservations/api-client";
@@ -26,6 +27,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
   const categories = reservation ? reservationInquiryCategories : generalInquiryCategories;
   const [ready, setReady] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false), [locked, setLocked] = useState(false), [done, setDone] = useState<{ number: string; receiptEmailSent: boolean; message: string } | null>(null);
   const [prepareVersion, setPrepareVersion] = useState(0);
+  const [reviewInput, setReviewInput] = useState<InquiryFormValues | null>(null);
   const [minimumMealDate, setMinimumMealDate] = useState("");
   const challenge = useRef<AnonymousInquiryFormSession | null>(null), website = useRef<HTMLInputElement>(null), savedInput = useRef<InquiryFormValues | null>(null), requestKey = useRef<string>(""), previousUser = useRef<string | null | undefined>(undefined), submitting = useRef(false);
   const liveFormSchema = inquiryFormSchema.superRefine((value, context) => {
@@ -53,7 +55,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
     const identity = JSON.stringify([user?.uid ?? null, reservationNumber ?? null]);
     if (previousUser.current !== identity) {
       reset({ name: "", email: "", category: reservationNumber ? "reservation" : "", subject: "", body: "", mealDate: "", mealStartTime: "", people: "" });
-      previousUser.current = identity; setDone(null); setLocked(false); savedInput.current = null; requestKey.current = crypto.randomUUID(); challenge.current = null;
+      previousUser.current = identity; setDone(null); setLocked(false); setReviewInput(null); savedInput.current = null; requestKey.current = crypto.randomUUID(); challenge.current = null;
     }
     let cancelled = false; setReady(false); setError("");
     const number = reservationNumber || null;
@@ -88,7 +90,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
         if (!user && session && e instanceof ApiRequestError && e.status === 403) { await session.prepare(true); response = await send(); }
         else throw e;
       }
-      if (submittingKey === requestKey.current) setDone(response);
+      if (submittingKey === requestKey.current) { setReviewInput(null); setDone(response); }
     }
     catch (e) {
       if (submittingKey !== requestKey.current) return;
@@ -98,7 +100,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
         if (fields?.[name]?.[0]) { setFieldError(name, { type: "server", message: fields[name][0] }, { shouldFocus: !fieldError }); fieldError = true; }
       }
       setError(fieldError ? "" : e instanceof Error ? e.message : "送信できませんでした。");
-      if (e instanceof ApiRequestError && e.status < 500 && e.status !== 409) { setLocked(false); savedInput.current = null; }
+      if (e instanceof ApiRequestError && e.status < 500 && e.status !== 409) { setLocked(false); savedInput.current = null; setReviewInput(null); }
     }
     finally { setBusy(false); submitting.current = false; }
   };
@@ -119,7 +121,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       <Button asChild variant="outline">
         <Link href="/contact">一般問い合わせへ</Link>
       </Button>
-    </div> : <form id="customer-inquiry-form" noValidate onSubmit={event => { setMinimumMealDate(inquiryToday()); void handleSubmit(submit)(event); }} className="space-y-5">
+    </div> : <form id="customer-inquiry-form" noValidate onSubmit={event => { setMinimumMealDate(inquiryToday()); void handleSubmit(values => { setError(""); setReviewInput(savedInput.current ?? values); })(event); }} className="space-y-5">
       {reservation && <div>
         <Label htmlFor="reservation-number">予約番号</Label>
         <Input id="reservation-number" className="mt-2" value={reservation} readOnly />
@@ -161,8 +163,17 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
       {locked && !busy && <p className="text-sm text-muted-foreground">重複受付を防ぐため、同じ内容で再試行します。</p>}
     </form>}</>}
     <CustomerPageActions busy={busy} dirty={!done && (isDirty || locked)} backHref={!authLoading && !user ? "/login" : done ? "/?customerMode=home" : reservation ? "/customer/reservations" : "/?customerMode=home"} backTitle={!authLoading && !user ? "ログイン画面へ戻る" : !done && reservation ? "予約一覧へ戻る" : "お手続きトップへ戻る"}>
-      {!done && ready && <Button type="submit" form="customer-inquiry-form" disabled={busy || !ready}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}{busy ? "送信しています…" : locked ? "同じ内容で再試行" : "問い合わせを送信"}</Button>}
+      {!done && ready && <Button type="submit" form="customer-inquiry-form" disabled={busy || !ready}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}{busy ? "送信しています…" : "次へ"}</Button>}
       {done && user && <Button asChild><Link href="/contact/history">問い合わせ履歴を確認</Link></Button>}
     </CustomerPageActions>
+    <CustomerSubmissionReview open={!!reviewInput} onOpenChange={open => { if (!open) setReviewInput(null); }} title="お問い合わせ内容の確認" submitLabel="送信する" busy={busy} disabled={!ready} onSubmit={async () => { if (reviewInput) await submit(reviewInput); }} error={error}>
+      {reviewInput && <ReviewFields rows={[
+        ...(reservation ? [["予約番号", reservation] as [string, string]] : []),
+        ["氏名", reviewInput.name], ["メールアドレス", reviewInput.email], ["問い合わせ種別", categories[reviewInput.category as keyof typeof categories]],
+        ...(reviewInput.category === "availability" ? [["食事日", reviewInput.mealDate], ["食事開始時間", reviewInput.mealStartTime], ["人数", `${reviewInput.people}名`]] as [string, string][] : [["件名", reviewInput.subject]] as [string, string][]),
+        [reviewInput.category === "availability" ? "その他質問" : "問い合わせ内容", reviewInput.body],
+      ]} />}
+      {locked && <p className="my-4 text-sm text-muted-foreground">重複受付を防ぐため、同じ内容で再試行します。</p>}
+    </CustomerSubmissionReview>
   </ContactShell>;
 }

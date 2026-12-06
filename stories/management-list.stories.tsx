@@ -38,7 +38,7 @@ function ManagementListExample({ state: initialState }: Props) {
           <TableBody>{rows.map(row => <TableRow key={row.id}>
             <TableCell className="whitespace-nowrap">{row.id}</TableCell><TableCell className="min-w-44">{row.name}</TableCell><TableCell className="whitespace-nowrap">{row.people}名</TableCell>
             <TableCell><ReservationStatusBadge status={row.status}>{reservationStatusLabel(row.status)}</ReservationStatusBadge></TableCell>
-            <TableCell className="sticky right-0 bg-card"><Button variant="outline" size="sm" onClick={() => setSelected(row.id)}>詳細を確認</Button></TableCell>
+            <TableCell className="sticky right-0 bg-card"><Button variant="outline" size="sm" onClick={() => setSelected(row.id)}>詳細</Button></TableCell>
           </TableRow>)}</TableBody>
         </Table>}
     </ListPanel>

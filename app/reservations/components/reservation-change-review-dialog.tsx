@@ -62,7 +62,7 @@ export function ReservationChangeReviewDialog({ request, reservation: r, onClose
             <dl className="mt-3">{details.map(([label, value]) => <div key={label} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 border-b border-border py-3 text-sm"><dt className="text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value || "-"}</dd></div>)}</dl>
           </section>
         </div>
-        <AdminActions><Button variant="outline" onClick={onClose}>閉じる</Button><Button variant="outline" className="text-destructive" disabled={!r} onClick={() => ask(false)}>却下内容を確認</Button><Button disabled={!r} onClick={() => ask(true)}>承認内容を確認</Button></AdminActions>
+        <AdminActions><Button variant="outline" onClick={onClose}>閉じる</Button><Button variant="outline" className="text-destructive" disabled={!r} onClick={() => ask(false)}>却下する</Button><Button disabled={!r} onClick={() => ask(true)}>承認する</Button></AdminActions>
     </ReservationDetailsDialog>
   );
 }

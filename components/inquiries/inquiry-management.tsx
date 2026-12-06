@@ -257,7 +257,7 @@ function InquiryAdminDetail({ number, getAdminToken, onClose, onOpenReservation,
       </div>
       {!loading && detail && <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-border px-5 py-4 sm:px-6">
         <Button type="button" variant="outline" disabled={busy} onClick={() => requestClose()}>閉じる</Button>
-        {showResult ? pending.length === 0 && <Button key="compose-reply" type="button" disabled={busy} onClick={event => { event.preventDefault(); form.reset(form.getValues()); setComposing(true); setSuccess(""); setError(""); requestAnimationFrame(() => form.setFocus("subject")); }}><Mail aria-hidden="true" />追加の回答を作成</Button> : <Button key="confirm-reply" type="submit" form="inquiry-reply-form" disabled={busy || pending.length > 0}>{busy ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <Mail className="mr-2 size-4" />}{busy ? "送信中…" : "回答を確認"}</Button>}
+        {showResult ? pending.length === 0 && <Button key="compose-reply" type="button" disabled={busy} onClick={event => { event.preventDefault(); form.reset(form.getValues()); setComposing(true); setSuccess(""); setError(""); requestAnimationFrame(() => form.setFocus("subject")); }}><Mail aria-hidden="true" />追加回答</Button> : <Button key="confirm-reply" type="submit" form="inquiry-reply-form" disabled={busy || pending.length > 0}>{busy ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <Mail className="mr-2 size-4" />}{busy ? "送信中…" : "送信する"}</Button>}
       </div>}
       <Dialog open={closeAction !== null} onOpenChange={open => { if (!open) setCloseAction(null); }}>
         <DialogContent className="p-5 sm:p-6">
@@ -265,8 +265,8 @@ function InquiryAdminDetail({ number, getAdminToken, onClose, onOpenReservation,
           <DialogDescription className="mt-2 text-sm text-muted-foreground">下書きを残すと、同じ問い合わせを開いたときに再開できます。画面の再読み込み・ログアウトで下書きは消えます。</DialogDescription>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <Button variant="outline" className="min-h-11" onClick={() => setCloseAction(null)}>入力に戻る</Button>
-            <Button variant="destructive" className="min-h-11" onClick={() => { const target = closeAction; drafts.delete(number); setCloseAction(null); leave(target?.reservation); }}>下書きを破棄して閉じる</Button>
-            <Button className="min-h-11" onClick={() => { const target = closeAction; saveDraft(); setCloseAction(null); leave(target?.reservation); }}>下書きを残して閉じる</Button>
+            <Button variant="destructive" className="min-h-11" onClick={() => { const target = closeAction; drafts.delete(number); setCloseAction(null); leave(target?.reservation); }}>破棄して閉じる</Button>
+            <Button className="min-h-11" onClick={() => { const target = closeAction; saveDraft(); setCloseAction(null); leave(target?.reservation); }}>残して閉じる</Button>
           </div>
         </DialogContent>
       </Dialog>

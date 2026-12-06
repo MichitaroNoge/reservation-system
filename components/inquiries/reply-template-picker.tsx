@@ -84,7 +84,7 @@ export function ReplyTemplatePicker({ getAdminToken, onInsert, disabled }: {
               return <li key={template.id} className="py-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="min-w-0 break-words text-sm font-semibold">{template.name}</h3>
-                  <Button type="button" variant="outline" size="sm" aria-label={template.name + "を挿入"} disabled={disabled || !!inserting || !template.isActive} onClick={() => void insert(template.id)}>{inserting === template.id && <LoaderCircle className="animate-spin" />}{inserting === template.id ? "挿入中…" : "この定型文を挿入"}</Button>
+                  <Button type="button" variant="outline" size="sm" aria-label={template.name + "を挿入する"} disabled={disabled || !!inserting || !template.isActive} onClick={() => void insert(template.id)}>{inserting === template.id && <LoaderCircle className="animate-spin" />}{inserting === template.id ? "挿入中…" : "挿入する"}</Button>
                 </div>
                 {!template.isActive ? <p className="text-sm text-muted-foreground">この定型文は無効になりました。</p> : <>
                   <p title={long ? template.body : undefined} className={"whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground" + (long ? " line-clamp-3" : "")}>{characters.length > 160 ? characters.slice(0, 160).join("") + "…" : template.body}</p>

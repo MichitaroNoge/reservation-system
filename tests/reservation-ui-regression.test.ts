@@ -174,9 +174,9 @@ test("reservation and cancellation approval screens stay separated", async () =>
   assert.match(pageSource, /確認メールを送信しました/);
   assert.match(pageSource, /件が失敗しました/);
   assert.match(pageSource, /確認メールを送信/);
-  assert.match(pageSource, /手動で連絡済みにする/);
+  assert.match(pageSource, /連絡済みにする/);
   assert.match(pageSource, /sendEmail: mode === "send"/);
-  assert.match(pageSource, /確認メール一括送信/);
+  assert.match(pageSource, /一括送信/);
   assert.match(pageSource, /送信中/);
   assert.match(pageSource, /確認メールを送信しますか？/);
   const interactionSource = await readFile(path.join(process.cwd(), "components/ui/admin-interactions.tsx"), "utf8");

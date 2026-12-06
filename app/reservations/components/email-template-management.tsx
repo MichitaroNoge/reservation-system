@@ -65,7 +65,7 @@ function SenderSettings({ settings, allowedFromEmails, getAdminToken, notify }: 
     <label className="flex items-center gap-3 text-sm sm:col-span-2"><input type="checkbox" {...form.register("replyToEnabled")} className="size-4 accent-primary" />指定したアドレスで返信を受け付ける</label>
     {enabled && <FormField label="返信先メールアドレス" required error={form.formState.errors.replyToEmail?.message}><Input type="email" {...form.register("replyToEmail")} /></FormField>}
     {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
-  </fieldset><AdminActions><Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>{form.formState.isSubmitting ? "保存中…" : "送信設定を保存する"}</Button></AdminActions></form></Card>;
+  </fieldset><AdminActions><Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>{form.formState.isSubmitting ? "保存中…" : "保存する"}</Button></AdminActions></form></Card>;
 }
 
 const templateSchema = z.object({ subject: z.string().trim().min(1, "件名を入力してください。"), body: z.string().min(1, "本文を入力してください。"), isActive: z.boolean() });
@@ -76,7 +76,7 @@ function TemplateEditor({ template, getAdminToken, onClose, onSaved }: { templat
   const [preview, setPreview] = useState<{ subject: string; body: string } | null>(null);
   const saveValues = async (values: z.infer<typeof templateSchema>) => { const result = await requestJson<{ template: EmailTemplate }>(`/api/email-templates/${template.templateKey}`, { authToken: await getAdminToken(), method: "PUT", body: JSON.stringify({ ...template, ...values }) }); onSaved(result.template); };
   const save = form.handleSubmit(async values => { setError(""); try {
-    if (template.isActive && !values.isActive) await confirm({ title: "この種類のメールを停止しますか？", description: "このテンプレートを使用するメールが送信されなくなります。編集した件名・本文も保存します。", details: <p className="text-sm">{template.name}</p>, confirmLabel: "停止して保存する", destructive: true, onConfirm: () => saveValues(values) });
+    if (template.isActive && !values.isActive) await confirm({ title: "この種類のメールを停止しますか？", description: "このテンプレートを使用するメールが送信されなくなります。編集した件名・本文も保存します。", details: <p className="text-sm">{template.name}</p>, confirmLabel: "停止して保存", destructive: true, onConfirm: () => saveValues(values) });
     else await saveValues(values);
   } catch (caught) { setError(caught instanceof Error ? caught.message : "保存できませんでした。"); } });
   const showPreview = form.handleSubmit(async values => { setError(""); setPreviewing(true); try { const result = await requestJson<{ preview: { subject: string; body: string } }>("/api/email-templates/preview", { authToken: await getAdminToken(), method: "POST", body: JSON.stringify({ ...template, ...values }) }); setPreview(result.preview); } catch (caught) { setError(caught instanceof Error ? caught.message : "プレビューを作成できませんでした。"); } finally { setPreviewing(false); } });

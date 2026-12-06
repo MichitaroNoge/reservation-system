@@ -27,12 +27,13 @@ export function TaskGrid({ children }: { children: ReactNode }) {
 export function Task({ title, count, text, loading = false, error = false, onClick }: {
   title: string;
   count: number;
-  text: string;
+  text?: string;
   loading?: boolean;
   error?: boolean;
   onClick?: () => void;
 }) {
   const needsAction = !loading && !error && count > 0;
+  const description = loading ? "対応が必要なタスクを確認しています…" : error ? "データを再読み込みしてください。" : needsAction ? text : undefined;
   const StatusIcon = loading ? LoaderCircle : error || needsAction ? CircleAlert : Check;
   const status = loading ? "読み込み中" : error ? "取得エラー" : needsAction ? "要対応" : "対応不要";
 
@@ -58,10 +59,8 @@ export function Task({ title, count, text, loading = false, error = false, onCli
             {status}
           </Badge>
         </span>
-        <span className="flex-1 text-xs font-normal text-muted-foreground">
-          {loading ? "対応が必要なタスクを確認しています…" : error ? "データを再読み込みしてください。" : needsAction ? text : "現在、対応が必要なタスクはありません。"}
-        </span>
-        <span className="flex flex-wrap items-end justify-between gap-2">
+        {description && <span className="text-xs font-normal text-muted-foreground">{description}</span>}
+        <span className="mt-auto flex flex-wrap items-end justify-between gap-2">
           <strong className={cn("text-2xl tabular-nums", needsAction ? "text-warning" : "text-muted-foreground")}>
             {loading || error ? "—" : count}
             <span className="ml-1 text-xs font-normal text-muted-foreground">件</span>

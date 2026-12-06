@@ -77,7 +77,7 @@ async function main() {
       await create.getByLabel(/^終了時間/).fill("");
       const [response] = await Promise.all([
         page.waitForResponse(r => new URL(r.url()).pathname === "/api/reservations" && r.request().method() === "POST"),
-        create.getByRole("button", { name: "予約を登録する", exact: true }).click(),
+        create.getByRole("button", { name: "登録する", exact: true }).click(),
       ]);
       const body = await response.json();
       records.push({ width, operation: "create-with-empty-optional-end", status: response.status(), body });
@@ -87,7 +87,7 @@ async function main() {
         await create.getByLabel(/^終了時間/).fill("20:47");
         const [retry] = await Promise.all([
           page.waitForResponse(r => new URL(r.url()).pathname === "/api/reservations" && r.request().method() === "POST"),
-          create.getByRole("button", { name: "予約を登録する", exact: true }).click(),
+          create.getByRole("button", { name: "登録する", exact: true }).click(),
         ]);
         assert.equal(retry.status(), 201, await retry.text());
       } else {
@@ -96,7 +96,7 @@ async function main() {
         assert.equal(body.reservation.endTime, "19:52");
       }
       await create.waitFor({ state: "hidden" });
-      await page.getByRole("button", { name: "予約内容を編集", exact: true }).click();
+      await page.getByRole("button", { name: "予約編集", exact: true }).click();
       const edit = page.getByRole("dialog").last();
       await edit.getByLabel(/^終了時間/).fill("");
       const [updated] = await Promise.all([

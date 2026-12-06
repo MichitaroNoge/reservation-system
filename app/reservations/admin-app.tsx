@@ -691,7 +691,7 @@ function AdminApp() {
   const bulkUpdateConfirmationContacts = async () => {
     if (!confirmationContactTargets.length || isBulkContacting) return;
     const batch = retryableAdminBatch(confirmationContactTargets, reservation => saveConfirmationContact(reservation.id, new Date().toISOString()));
-    await confirm({ title: "確認メールを一括送信しますか？", description: confirmationContactTargets.length + "件へ確認メールを送信し、連絡済みとして記録します。条件がそろった予約は来店待ちになります。", confirmLabel: "確認メールを送信する", onConfirm: async () => {
+    await confirm({ title: "確認メールを一括送信しますか？", description: confirmationContactTargets.length + "件へ確認メールを送信し、連絡済みとして記録します。条件がそろった予約は来店待ちになります。", confirmLabel: "メールを送信", onConfirm: async () => {
     setIsBulkContacting(true);
     try {
       const { completed: sent, failed } = await batch.run();
@@ -1154,7 +1154,7 @@ function AdminApp() {
             className="justify-between text-slate-300 hover:bg-white/10 hover:text-white"
             onClick={() => leave(() => openCustomerPortal())}
           >
-            顧客画面を表示 <Icon name="arrow" />
+            顧客画面 <Icon name="arrow" />
           </Button>
           <Button
             variant="ghost"
@@ -1251,7 +1251,7 @@ function AdminApp() {
                       size="sm"
                       onClick={() => openReservations("すべて", todayIso())}
                     >
-                      予約一覧で見る <Icon name="arrow" />
+                      予約一覧 <Icon name="arrow" />
                     </Button>
                   </div>
                   {todayReservations.length ? (
@@ -1286,7 +1286,7 @@ function AdminApp() {
             <section>
               <div className="mb-3">
                 <h3 className="text-base font-semibold">タスク</h3>
-                <p className="mt-1 text-xs text-muted-foreground">「要対応」の項目から対応を進めてください。</p>
+
               </div>
               <div className="grid gap-5">
                 <div>
@@ -1299,7 +1299,7 @@ function AdminApp() {
                       count={taskCounts.reservationApprovals}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="仮予約・本予約の申請を確認しましょう"
+
                       onClick={() => setView("reservationApprovals")}
                     />
                     <Task
@@ -1307,7 +1307,7 @@ function AdminApp() {
                       count={taskCounts.confirmedReservationRequests}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="仮予約から本予約への変更依頼を確認しましょう"
+                      text="仮予約から本予約への変更"
                       onClick={() => setView("confirmedReservationRequests")}
                     />
                     <Task
@@ -1315,7 +1315,7 @@ function AdminApp() {
                       count={taskCounts.changeRequests}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="予約内容の変更依頼を確認しましょう"
+
                       onClick={() => setView("reservationChangeRequests")}
                     />
                     <Task
@@ -1323,7 +1323,7 @@ function AdminApp() {
                       count={taskCounts.cancellationApprovals}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="キャンセル申請を確認しましょう"
+
                       onClick={() => setView("cancellationApprovals")}
                     />
                   </TaskGrid>
@@ -1339,9 +1339,9 @@ function AdminApp() {
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
                       text={
-                        "食事日まで" +
+                        "利用日まで" +
                         confirmationContactWindowDays +
-                        "日未満のお客様へ確認連絡を行いましょう"
+                        "日未満"
                       }
                       onClick={() => setView("confirmationContacts")}
                     />
@@ -1350,7 +1350,7 @@ function AdminApp() {
                       count={taskCounts.storeUnassigned}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="店舗割当を行いましょう"
+
                       onClick={() =>
                         setView("storeAssignments")
                       }
@@ -1360,7 +1360,7 @@ function AdminApp() {
                       count={taskCounts.unansweredInquiries}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="未回答の問い合わせを確認しましょう"
+                      text="未回答の問い合わせ"
                       onClick={() => setView("inquiries")}
                     />
                   </TaskGrid>
@@ -1375,7 +1375,7 @@ function AdminApp() {
                       count={taskCounts.temporaryExpired}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="本予約への変更が必要な仮予約を確認しましょう"
+                      text="本予約への変更が必要な仮予約"
                       onClick={() => setView("bookingReminders")}
                     />
                     <Task
@@ -1383,7 +1383,7 @@ function AdminApp() {
                       count={taskCounts.menuUnselected}
                       loading={adminDataLoading}
                       error={Boolean(dataErrors["予約"])}
-                      text="メニューが未確定のお客様を確認しましょう"
+
                       onClick={() =>
                         setView("menuReminders")
                       }
@@ -2082,7 +2082,7 @@ function ConfirmationContactPage({
           onClick={onBulkConfirmationContact}
         >
           <Icon name="check" />
-          {isBulkContacting ? "送信中" : "確認メール一括送信"}
+          {isBulkContacting ? "送信中" : "一括送信"}
         </button>
       </div>
       {loading || error ? <p role={error ? "alert" : "status"} className="p-5 text-sm text-muted-foreground">{error ? "予約を取得できませんでした。上部の再読み込みから再試行してください。" : "予約を読み込み中…"}</p> : <div className="table-wrap">
@@ -2139,7 +2139,7 @@ function ConfirmationContactPage({
                     <StatusBadge tone="warning">{windowDays}日未満
                     </StatusBadge>
                   </td>
-                  <td className="sticky right-0 bg-card"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>詳細を確認</Button></td>
+                  <td className="sticky right-0 bg-card"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>詳細</Button></td>
                 </tr>
               );
             })}
@@ -2251,7 +2251,7 @@ function ReservationChangeRequestPage({
                     </td>
                     <td>{request.reason || "-"}</td>
                     <td>
-                      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); void openChange(request); }}>内容を確認</Button></div>
+                      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); void openChange(request); }}>詳細</Button></div>
                     </td>
                   </tr>
                 );
@@ -2317,7 +2317,7 @@ function MasterManagementPage({
           <span><strong>メールテンプレート管理</strong></span>
           <Icon name="arrow" />
         </button>
-        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("inquiryReplyTemplates")}><Mail /><span><strong>問い合わせ回答テンプレート</strong></span><Icon name="arrow" /></button>
+        <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("inquiryReplyTemplates")}><Mail /><span><strong>回答テンプレート</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("reservationNotifications")}><Mail /><span><strong>予約通知メール</strong></span><Icon name="arrow" /></button>
         <button className="flex min-h-20 min-w-0 items-center gap-3 rounded-lg border border-border bg-card px-5 py-4 text-left text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&>span]:min-w-0 [&>span]:flex-1 [&>span]:break-words" type="button" onClick={() => onSelectMasterView("googleCalendarSettings")}><CalendarDays /><span><strong>Googleカレンダー連携</strong></span><Icon name="arrow" /></button>
       </div>
@@ -2396,7 +2396,7 @@ function ConfirmedReservationRequestPage({
                     )}
                   </td>
                   <td>
-                    <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>内容を確認</Button></div>
+                    <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>詳細</Button></div>
                   </td>
                 </tr>
               ))}
@@ -2488,7 +2488,7 @@ function ReservationApprovalPage({
                       )}
                     </td>
                     <td>
-                      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>内容を確認</Button></div>
+                      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>詳細</Button></div>
                     </td>
                   </tr>
                 );
@@ -2575,7 +2575,7 @@ function CancellationApprovalPage({
                     )}
                   </td>
                   <td>
-                    <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>内容を確認</Button></div>
+                    <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={event => { event.stopPropagation(); onSelect(reservation); }}>詳細</Button></div>
                   </td>
                 </tr>
               ))}
@@ -2730,14 +2730,14 @@ function ReservationDrawer({
   const decideStatus = (status: Status, options?: { manualReason?: string }) => void confirm({
     title: status === STATUS.cancelled ? "キャンセルを確定しますか？" : "予約の状態を変更しますか？",
     description: <>{statusLabel(r.status)} → {statusLabel(status)}{options?.manualReason && <p className="mt-2">理由：{options.manualReason}</p>}<p className="mt-2">通知メールは既存の送信設定に従って処理されます。</p></>,
-    details: target, confirmLabel: status === STATUS.cancelled ? "キャンセルを確定する" : status === STATUS.visited ? "来店済みにする" : "状態を変更する", destructive: status === STATUS.cancelled,
+    details: target, confirmLabel: status === STATUS.cancelled ? "キャンセルする" : status === STATUS.visited ? "来店済みにする" : "変更する", destructive: status === STATUS.cancelled,
     onConfirm: async () => { if (!await updateStatus(r.id, status, options)) return false; setIsManualStatusOpen(false); setManualStatusReason(""); if (status === STATUS.cancelled) onClose(); },
   });
   const saveManualStatus = () => { if (canSaveManualStatus) decideStatus(manualStatus, { manualReason: manualStatusReason.trim() }); };
   const contact = (mode: "send" | "manual" | "reset") => void confirm({
     title: mode === "send" ? "確認メールを送信しますか？" : mode === "manual" ? "手動で連絡済みにしますか？" : "未連絡に戻しますか？",
     description: mode === "send" ? "確認メールを送信し、連絡済みとして記録します。条件がそろった予約は来店待ちになります。" : mode === "manual" ? "メールは送信せず、連絡済みとして記録します。条件がそろった予約は来店待ちになります。" : "確認連絡の記録を解除します。来店待ちの予約は本予約確定に戻ります。",
-    details: <>{target}{mode === "send" && <p className="break-all text-sm">宛先：{r.email}</p>}</>, confirmLabel: mode === "send" ? "確認メールを送信する" : mode === "manual" ? "連絡済みを記録する" : "未連絡に戻す", destructive: mode === "reset",
+    details: <>{target}{mode === "send" && <p className="break-all text-sm">宛先：{r.email}</p>}</>, confirmLabel: mode === "send" ? "メールを送信" : mode === "manual" ? "連絡済みにする" : "未連絡に戻す", destructive: mode === "reset",
     onConfirm: () => updateConfirmationContact(r.id, mode === "reset" ? null : new Date().toISOString(), { sendEmail: mode === "send" }),
   });
 
@@ -2772,7 +2772,7 @@ function ReservationDrawer({
                   <Button type="button" variant="destructive"
                     onClick={() => decideStatus(STATUS.cancelled)}
                   >
-                    キャンセルを確定する
+                    キャンセルする
                   </Button>
                 )}
                 {nextActionComments.length > 0 && (
@@ -2895,7 +2895,7 @@ function ReservationDrawer({
                 <Button type="button" variant="outline"
                   onClick={() => { setEditForm(initialEditForm()); setEditBaseRevision(r.revision ?? 0); setEditError(""); setIsEditingReservation(true); }}
                 >
-                  予約内容を編集
+                  予約編集
                 </Button>
               </section>
               <section>
@@ -2919,7 +2919,7 @@ function ReservationDrawer({
                 <Button type="button" variant="outline"
                   onClick={() => setIsAssigning(true)}
                 >
-                  店舗割当を編集
+                  店舗割当
                 </Button>
               </section>
               {canUpdateConfirmationContact && (
@@ -2934,7 +2934,7 @@ function ReservationDrawer({
                     </div>
                   </dl>
                   <div className="flex flex-wrap gap-2">
-                    {r.confirmationContactedAt ? <Button type="button" variant="outline" onClick={() => contact("reset")}>未連絡に戻す</Button> : <><Button type="button" disabled={!r.email} onClick={() => contact("send")}>確認メールを送信</Button><Button type="button" variant="outline" onClick={() => contact("manual")}>手動で連絡済みにする</Button></>}
+                    {r.confirmationContactedAt ? <Button type="button" variant="outline" onClick={() => contact("reset")}>未連絡に戻す</Button> : <><Button type="button" disabled={!r.email} onClick={() => contact("send")}>メールを送信</Button><Button type="button" variant="outline" onClick={() => contact("manual")}>連絡済みにする</Button></>}
                   </div>
                 </section>
               )}
@@ -2946,7 +2946,7 @@ function ReservationDrawer({
                   onClick={() => { if (isManualStatusOpen) leaveDraft(() => { setIsManualStatusOpen(false); setManualStatus(r.status); setManualStatusReason(""); }); else setIsManualStatusOpen(true); }}
                 >
                   <span>
-                    <strong>任意のステータスに変更</strong>
+                    <strong>ステータス変更</strong>
                   </span>
                   <Icon name="arrow" />
                 </button>
@@ -2955,7 +2955,7 @@ function ReservationDrawer({
                     <FormField label="変更先ステータス" required><Select value={manualStatus} onChange={event => setManualStatus(event.target.value as Status)}>{statusOptions.map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}</Select></FormField>
                     <FormField label="変更理由" required><Textarea value={manualStatusReason} onChange={event => setManualStatusReason(event.target.value)} placeholder="例: お客様から電話で変更依頼があったため" /></FormField>
                     {!canSaveManualStatus && <p className="text-sm text-muted-foreground">現在と異なる状態を選び、変更理由を入力してください。</p>}
-                    <Button type="button" disabled={!canSaveManualStatus} onClick={saveManualStatus}>変更内容を確認</Button>
+                    <Button type="button" disabled={!canSaveManualStatus} onClick={saveManualStatus}>変更する</Button>
                   </div>
                 )}
               </section>
@@ -2981,7 +2981,7 @@ function ReservationDrawer({
 
 
 function NewReservationDrawer({ form, setForm, onClose, onSubmit, menuCatalog, busy, error }: { form: BookingForm; setForm: Dispatch<SetStateAction<BookingForm>>; onClose: () => void; onSubmit: (values: BookingForm) => Promise<void>; menuCatalog: Menu[]; busy: boolean; error: string }) {
-  return <AdminFormDialog title="新規予約" dirty={JSON.stringify(form) !== JSON.stringify(emptyReservationForm(STATUS.confirmed))} busy={busy} onClose={onClose} actions={<Button type="submit" form="admin-new-reservation" disabled={busy}>{busy ? "登録中…" : "予約を登録する"}</Button>}>
+  return <AdminFormDialog title="新規予約" dirty={JSON.stringify(form) !== JSON.stringify(emptyReservationForm(STATUS.confirmed))} busy={busy} onClose={onClose} actions={<Button type="submit" form="admin-new-reservation" disabled={busy}>{busy ? "登録中…" : "登録する"}</Button>}>
     <AdminBookingForm id="admin-new-reservation" value={form} onChange={setForm} menuCatalog={menuCatalog} busy={busy} error={error} onSubmit={onSubmit} creating />
   </AdminFormDialog>;
 }

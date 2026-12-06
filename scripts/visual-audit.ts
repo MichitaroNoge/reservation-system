@@ -110,7 +110,7 @@ async function main() {
             const button = row.getByRole("button").first();
             if (await button.count()) await button.click(); else await row.click();
             await admin.getByRole("dialog").waitFor(); await capture(admin, `admin-${name}-detail`);
-            const confirm = admin.getByRole("button", { name: "承認内容を確認", exact: true });
+            const confirm = admin.getByRole("button", { name: "承認する", exact: true });
             if (await confirm.count() && await confirm.isEnabled()) { await confirm.click(); await capture(admin, `admin-${name}-confirm`); }
             await close();
           }
@@ -121,7 +121,7 @@ async function main() {
         }
       });
     }
-    for (const [name, title] of Object.entries({ customers: "顧客管理", stores: "店舗管理", menus: "メニュー管理", email: "メールテンプレート管理", replies: "問い合わせ回答テンプレート", notifications: "予約通知メール", google: "Googleカレンダー連携", settings: "その他" })) {
+    for (const [name, title] of Object.entries({ customers: "顧客管理", stores: "店舗管理", menus: "メニュー管理", email: "メールテンプレート管理", replies: "回答テンプレート", notifications: "予約通知メール", google: "Googleカレンダー連携", settings: "その他" })) {
       await attempt(`master-${name}`, async () => {
         await nav("マスタ・設定"); await admin.getByRole("button", { name: title, exact: true }).click(); await capture(admin, `master-${name}`);
         const create = admin.getByRole("button", { name: /^(新規登録|テンプレートを追加|追加)$/ }).first();

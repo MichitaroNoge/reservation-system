@@ -68,7 +68,7 @@ export const Mobile: Story = { globals: { viewport: { value: "mobile", isRotated
 export const ConfirmWarnings: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const approve = await body.findByRole("button", { name: "承認内容を確認" });
+    const approve = await body.findByRole("button", { name: "承認する" });
     await expect(await body.findByText("他に未承認の本予約が1件あります")).toBeVisible();
     await expect(approve).toBeEnabled();
     await expect(body.getByRole("table", { name: "未承認の重なる予約" })).toHaveTextContent("みなと観光");

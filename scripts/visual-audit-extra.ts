@@ -18,13 +18,13 @@ export async function auditExtraScreens({ context, prepare, capture, attempt }: 
     while (await admin.getByRole("dialog").count()) { const id = await admin.getByRole("dialog").last().getAttribute("id"); await admin.keyboard.press("Escape"); if (id) await admin.locator(`[id="${id}"]`).waitFor({ state: "hidden" }); }
   };
   await attempt("history-details", async () => {
-    await nav("予約承認"); await admin.getByRole("button", { name: "内容を確認", exact: true }).first().click();
-    await admin.getByRole("button", { name: "承認内容を確認", exact: true }).click();
+    await nav("予約承認"); await admin.getByRole("button", { name: "詳細", exact: true }).first().click();
+    await admin.getByRole("button", { name: "承認する", exact: true }).click();
     await admin.getByRole("dialog").last().getByRole("button", { name: "承認する", exact: true }).click();
     await admin.getByRole("dialog").waitFor({ state: "hidden" });
     await admin.getByRole("tab", { name: "処理済み", exact: true }).click();
-    await admin.getByRole("button", { name: "履歴を確認", exact: true }).first().waitFor(); await capture(admin, "history-with-record");
-    await admin.getByRole("button", { name: "履歴を確認", exact: true }).first().click(); await capture(admin, "history-processed-detail"); await close();
+    await admin.getByRole("button", { name: "履歴", exact: true }).first().waitFor(); await capture(admin, "history-with-record");
+    await admin.getByRole("button", { name: "履歴", exact: true }).first().click(); await capture(admin, "history-processed-detail"); await close();
   });
   await attempt("calendar-variants", async () => {
     await nav("予約カレンダー");
@@ -45,8 +45,8 @@ export async function auditExtraScreens({ context, prepare, capture, attempt }: 
     ]);
     const booking = admin.locator("tbody tr").filter({ hasText: "本予約確定" }).getByRole("button", { name: /RSV-\d+の予約詳細を開く/ }).first();
     await booking.click(); await capture(admin, "admin-confirmed-record-detail");
-    await admin.getByRole("button", { name: "予約内容を編集", exact: true }).click(); await capture(admin, "admin-reservation-editor"); await close();
-    await booking.click(); await admin.getByRole("button", { name: "店舗割当を編集", exact: true }).click(); await capture(admin, "admin-reservation-stores-editor"); await close();
+    await admin.getByRole("button", { name: "予約編集", exact: true }).click(); await capture(admin, "admin-reservation-editor"); await close();
+    await booking.click(); await admin.getByRole("button", { name: "店舗割当", exact: true }).click(); await capture(admin, "admin-reservation-stores-editor"); await close();
     await booking.click(); await admin.getByRole("button", { name: "申請・承認履歴", exact: true }).click(); await capture(admin, "admin-reservation-history"); await close();
   });
   await attempt("master-inactive", async () => { await nav("マスタ・設定"); await admin.getByRole("button", { name: "メニュー管理", exact: true }).click(); await admin.getByRole("button", { name: /^無効を表示/ }).click(); await capture(admin, "master-inactive-menu"); });

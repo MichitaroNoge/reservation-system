@@ -61,7 +61,7 @@ export function ReservationApprovalDialog({ reservation, getAdminToken, onClose,
       details: <div className="space-y-4 text-sm"><p className="break-words">{current.id} ／ {current.customer}<br />{current.date} {current.startTime ?? "未設定"}〜{current.endTime ?? "未設定"} ／ {requestedPeople.toLocaleString("ja-JP")}名</p>
         {warning && <div className="space-y-2 rounded-md bg-warning/10 p-3 font-medium text-warning">{review!.warnings.map(message => <p key={message}>{message}</p>)}</div>}
       </div>,
-      confirmLabel: action === "approve" ? warning ? "確認して承認する" : "承認する" : "却下する",
+      confirmLabel: action === "approve" ? "承認する" : "却下する",
       destructive: action === "reject", onConfirm: () => apply(action),
       returnFocus: document.activeElement instanceof HTMLElement ? document.activeElement : null,
     });
@@ -79,7 +79,7 @@ export function ReservationApprovalDialog({ reservation, getAdminToken, onClose,
       </>}
       {data && !decision && <p role="status" className="rounded-md border border-border bg-muted p-3 text-sm">この予約は処理済みです。閉じて一覧を確認してください。</p>}
     </div>
-    <AdminActions><Button type="button" className="mr-auto" variant="outline" disabled={busy} onClick={onClose}>閉じる</Button><Button type="button" variant="outline" className="text-destructive" disabled={disabled} onClick={() => ask("reject")}>却下内容を確認</Button><Button type="button" disabled={disabled || blocked} onClick={() => ask("approve")}>承認内容を確認</Button></AdminActions>
+    <AdminActions><Button type="button" className="mr-auto" variant="outline" disabled={busy} onClick={onClose}>閉じる</Button><Button type="button" variant="outline" className="text-destructive" disabled={disabled} onClick={() => ask("reject")}>却下する</Button><Button type="button" disabled={disabled || blocked} onClick={() => ask("approve")}>承認する</Button></AdminActions>
   </DialogContent></Dialog>
     {detailId && <ApprovalReservationDetailsDialog key={detailId} reservationId={detailId} reservation={detailId === current.id ? current : undefined} getAdminToken={getAdminToken} returnFocus={detailTrigger.current} onClose={() => setDetailId(null)} />}
   </>;

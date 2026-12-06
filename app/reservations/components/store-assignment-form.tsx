@@ -52,13 +52,13 @@ export function StoreAssignmentForm({ reservation, stores, disabled = false, all
   };
   const submit = handleSubmit(async value => {
     if (disabled || saving.current) return;
-    if (allowUnassigned && saved.length > 0 && value.assignments.length === 0) { await confirm({ title: "店舗割当を解除しますか？", description: "この予約の店舗割当を解除し、未割当に戻します。", details: <p className="text-sm">{reservation.id} / {reservation.customer}</p>, confirmLabel: "割当を解除する", destructive: true, onConfirm: () => save([]) }); return; }
+    if (allowUnassigned && saved.length > 0 && value.assignments.length === 0) { await confirm({ title: "店舗割当を解除しますか？", description: "この予約の店舗割当を解除し、未割当に戻します。", details: <p className="text-sm">{reservation.id} / {reservation.customer}</p>, confirmLabel: "解除する", destructive: true, onConfirm: () => save([]) }); return; }
     await save(value.assignments);
   });
   return <><form aria-label="店舗別の割当人数" onSubmit={submit} noValidate>
     <div className="grid gap-4 p-5">
       <p className="text-sm font-medium">店舗別の割当人数<FieldRequirement required={!allowUnassigned} /></p>
-      <p className="text-sm text-muted-foreground">割り当てる店舗の人数を入力してください。利用しない店舗は0名のままにします。</p>
+      <p className="text-sm text-muted-foreground">利用しない店舗は0名にしてください。</p>
       {!fields.length && <p role="status" className="text-sm text-warning">有効な店舗がありません。マスタ・設定で店舗を登録してください。</p>}
       {fields.map((field, index) => <div key={field.id}>
         <FormField label={`${field.store}${stores.some(store => store.name === field.store) ? "" : saved.some(assignment => assignment.store === field.store) ? "（現在の割当）" : "（選択不可）"} の人数`} error={errors.assignments?.[index]?.people?.message}>
@@ -74,7 +74,7 @@ export function StoreAssignmentForm({ reservation, stores, disabled = false, all
     </div>
     <AdminActions>
       <Button type="button" variant="outline" disabled={busy} onClick={() => leave(onClose)}>キャンセル</Button>
-      <Button type="submit" disabled={disabled || busy || (!fields.length && !allowUnassigned)}>{busy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}{busy ? "保存中…" : "割当を保存"}</Button>
+      <Button type="submit" disabled={disabled || busy || (!fields.length && !allowUnassigned)}>{busy && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}{busy ? "保存中…" : "保存する"}</Button>
     </AdminActions>
   </form>
   </>;

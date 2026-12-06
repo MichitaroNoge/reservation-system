@@ -34,7 +34,7 @@ export function CustomerSubmissionReview({ open, onOpenChange, title, submitLabe
     <DialogContent className="flex max-w-customer-form flex-col overflow-hidden p-0" onOpenAutoFocus={() => { trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }} onCloseAutoFocus={event => { event.preventDefault(); trigger.current?.focus(); }} onEscapeKeyDown={event => { if (processing || submitting.current) event.preventDefault(); }}>
       <header className="shrink-0 border-b border-border p-4 sm:p-6">
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription className="mt-2">内容をご確認のうえ、送信してください。修正する場合は「戻る」を押してください。</DialogDescription>
+        <DialogDescription className="mt-2">内容をご確認ください。修正する場合は「戻る」を押してください。</DialogDescription>
       </header>
       <div role="region" aria-label="確認する内容" tabIndex={0} className="min-h-0 overflow-y-auto px-4 py-2 sm:px-6">{children}{error && <p ref={errorMessage} role="alert" className="my-3 text-sm text-destructive">{error}</p>}</div>
       <footer className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-border p-4 sm:flex sm:justify-end sm:p-6 [&>button]:min-h-11">

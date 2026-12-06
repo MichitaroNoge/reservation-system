@@ -751,14 +751,14 @@ function CustomerAccountAccessPanel({
       <section className="order-first grid min-w-0 content-start gap-4 border-b p-5 sm:p-6 @min-[640px]:order-last @min-[640px]:border-b-0" aria-label={bookingMode === "login" ? "Googleアカウントでログイン" : "Googleアカウントで登録"}>
         <h3 className="text-base font-semibold">{bookingMode === "login" ? "Googleアカウントでログイン" : "Googleアカウントで登録"}</h3>
         <GoogleCustomerButton registration={bookingMode === "register"} />
-        <p className="text-sm leading-6 text-muted-foreground">{bookingMode === "login" ? "Googleアカウントを選択してログインできます。" : "Googleで認証した後、お客様情報を登録します。パスワードの入力は不要です。"}</p>
+        {bookingMode === "register" && <p className="text-sm leading-6 text-muted-foreground">Googleで認証した後、お客様情報を登録します。パスワードの入力は不要です。</p>}
       </section>
       </div>
       {!inline && <div className="border-t p-5 text-sm sm:p-6">
         {bookingMode === "login" ? <p>アカウントをお持ちでない方は、<CustomerAuthLink href="/register" className="font-semibold text-primary underline underline-offset-4">新規登録へ</CustomerAuthLink></p> : <p>すでにアカウントをお持ちの方は、<CustomerAuthLink href="/login" className="font-semibold text-primary underline underline-offset-4">ログインへ</CustomerAuthLink></p>}
         {bookingMode === "login" && <div className="mt-4 border-t border-border pt-4">
           <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">ログインせずにお問い合わせ</Link>
-          <p className="text-sm leading-6 text-muted-foreground">空き状況やその他のご質問は、ログインせずにお問い合わせいただけます。</p>
+          <p className="text-sm leading-6 text-muted-foreground">空き状況のご相談も受け付けます。</p>
         </div>}
       </div>}
     </section>
@@ -2485,7 +2485,6 @@ function CustomerPortal({
                 <BookingSteps currentStep={step} />
                 {step === 1 && (
                   <div className="form-body narrow reservation-type-step">
-                    <p className="form-kicker">STEP 1</p>
                     <h1>利用者区分を選択</h1>
                     <fieldset className="reservation-type-options">
                       <legend>利用者区分<FieldRequirement required /></legend>
@@ -2553,7 +2552,6 @@ function CustomerPortal({
                 )}
                 {step === 2 && (
                   <div className="form-body narrow reservation-type-step">
-                    <p className="form-kicker">STEP 2</p>
                     <h1>予約種別を選択</h1>
                     <fieldset className="reservation-type-options">
                       <legend>予約種別<FieldRequirement required /></legend>
@@ -2607,7 +2605,6 @@ function CustomerPortal({
                 )}
                 {step === 3 && (
                   <div className="form-body narrow">
-                    <p className="form-kicker">STEP 3</p>
                     <h1>日時と人数</h1>
                     {policyError && <p role="alert" className="text-sm text-destructive">{policyError}</p>}
                     {!policy && !policyError && <p role="status" className="text-sm text-muted-foreground">受付期限を確認しています…</p>}
@@ -2642,7 +2639,6 @@ function CustomerPortal({
                 )}
                 {step === 4 && !customerUser && (
                   <div className="form-body narrow">
-                    <p className="form-kicker">STEP 4</p>
                     <p className="mb-4 text-sm">予約申請にはアカウントが必要です。ログインまたは新規登録して続けてください。</p>
                     <p className="mb-4 text-sm font-medium">{bookingFormDateTimeLabel({ ...form, endTime: bookingFormEndTime(form, menuCatalog) })}・{form.people}名・{menuSelectionLabel(form.menuItems)}</p>
                     <CustomerAccountAccessPanel
@@ -2676,7 +2672,6 @@ function CustomerPortal({
                 )}
                 {step === 4 && customerUser && !customerAccountLoading && !accountLoadError && isAccountProfileComplete(customerAccount) && (
                   <div className="form-body narrow">
-                    <p className="form-kicker">STEP 4</p>
                     <h1>お客様情報</h1>
                     <div className="customer-account-current mb-4"><span>ログイン中</span><strong>{customerUser?.email}</strong></div>
                     <div className="form-fields single">

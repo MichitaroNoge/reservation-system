@@ -216,7 +216,7 @@ function GroupReservationPeopleFields({
           }
         />
         <small id={tcHelpId} className="text-xs font-normal leading-relaxed text-muted-foreground">
-          添乗員・通訳ガイド様の現地でのお食事。（同食、同額となります。）該当しない場合は0のままにしてください。
+          添乗員・通訳ガイドのお食事（同じメニュー・同額）。該当しない場合は0名。
         </small>
       </FormField>
       <FormField label="D/G">
@@ -234,7 +234,7 @@ function GroupReservationPeopleFields({
           }
         />
         <small id={dgHelpId} className="text-xs font-normal leading-relaxed text-muted-foreground">
-          ドライバー・ガイド様の持ち帰り弁当1,000円（税込）（店舗にとりに来ていただくようになります。）該当しない場合は0のままにしてください。
+          ドライバー・ガイド用の持ち帰り弁当：1,000円（税込）。店舗でお受け取りください。不要な場合は0名。
         </small>
       </FormField>
     </div>

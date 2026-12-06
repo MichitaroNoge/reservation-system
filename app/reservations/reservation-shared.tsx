@@ -321,7 +321,7 @@ function PaymentAndRemarksFields({
 }) {
   return (
     <div className="grid min-w-0 gap-4">
-      <FormField label="支払条件">
+      <FormField label="支払条件" showRequirement={false}>
         <Select
           value={form.paymentCondition ?? defaultPaymentCondition}
           onChange={(event) =>

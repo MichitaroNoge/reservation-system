@@ -14,6 +14,7 @@ import { firebaseAuth } from "../firebase-client";
 import { requestJson } from "../api-client";
 import { useCustomerSession } from "../hooks/use-customer-session";
 import { GoogleCustomerButton, useGoogleCustomer } from "./google-customer-auth";
+import { CustomerPasswordReset } from "./customer-password-reset";
 
 type LoginMethods = { google: boolean; password: boolean; googleEmail: string | null; canLinkWithoutPassword: boolean };
 type PasswordInput = z.input<ReturnType<typeof loginMethodPasswordSchema>>;
@@ -27,7 +28,7 @@ export function CustomerLoginMethods({ onStateChange }: { onStateChange?: (state
   const currentUid = useRef(uid); currentUid.current = uid;
   const [methods, setMethods] = useState<LoginMethods | null>(null), [loading, setLoading] = useState(false), [loadError, setLoadError] = useState(""), [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false), [linkBusy, setLinkBusy] = useState(false);
-  const [passwordError, setPasswordError] = useState(""), [resetMessage, setResetMessage] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [linkStage, setLinkStage] = useState<"password" | "google" | null>(null), [linkError, setLinkError] = useState(""), [linkMessage, setLinkMessage] = useState("");
   const [unlink, setUnlink] = useState(false), [unlinkError, setUnlinkError] = useState("");
   const pending = useRef(false);
@@ -75,6 +76,12 @@ export function CustomerLoginMethods({ onStateChange }: { onStateChange?: (state
   }, setLinkError);
   const cancelLink = () => { if (!working) { setLinkStage(null); setLinkError(""); linkForm.reset(); } };
   const cancelUnlink = () => { if (!working) { setUnlink(false); setUnlinkError(""); unlinkForm.reset(); } };
+  const sendPasswordReset = async (email: string) => {
+    if (pending.current || linkBusy) throw new Error("処理中です。完了後にもう一度お試しください。");
+    pending.current = true; setBusy(true);
+    try { assertCurrent(); await resetCustomerPassword(email); assertCurrent(); }
+    finally { pending.current = false; setBusy(false); }
+  };
 
   return <>
     <div className="my-4 grid min-w-0 gap-4" aria-busy={disabled}>
@@ -84,7 +91,7 @@ export function CustomerLoginMethods({ onStateChange }: { onStateChange?: (state
         <section className="grid min-w-0 gap-4 rounded-lg border border-border bg-card p-5" aria-labelledby="customer-password-title">
           <h3 id="customer-password-title" className="font-semibold">{methods.password ? "パスワード変更" : "パスワード設定"}</h3>
           <form className="grid gap-4" noValidate onSubmit={passwordForm.handleSubmit(values => run(async () => {
-            setPasswordError(""); setResetMessage("");
+            setPasswordError("");
             const authToken = await context.reauthenticate(methods.password ? values.currentPassword : "");
             assertCurrent();
             const data = await requestJson<{ notification?: string }>("/api/accounts/me/login-methods", { method: "POST", authToken, body: JSON.stringify({ password: values.password, operation: methods.password ? "change-password" : "set-password" }) });
@@ -100,8 +107,7 @@ export function CustomerLoginMethods({ onStateChange }: { onStateChange?: (state
             {passwordError && <Alert role="alert" className="border-destructive/40 text-destructive">{passwordError}</Alert>}
             <Button type="submit" className="justify-self-start" disabled={disabled}>{busy ? "処理中…" : methods.password ? "パスワードを変更" : "パスワードを設定"}</Button>
           </form>
-          {methods.password && <Button type="button" variant="link" className="h-auto justify-self-start whitespace-normal p-0 text-left" disabled={disabled} onClick={() => void run(async () => { setPasswordError(""); await resetCustomerPassword(context.user!.email ?? ""); assertCurrent(); setResetMessage("登録済みのメールアドレス宛てにパスワード再設定メールを送信しました。"); }, setPasswordError)}>パスワードをお忘れですか？</Button>}
-          {resetMessage && <p role="status" className="text-sm text-muted-foreground">{resetMessage}</p>}
+          {methods.password && <div className="justify-self-start"><CustomerPasswordReset email={context.user.email ?? ""} disabled={disabled} readOnly returnLabel="設定に戻る" onSend={sendPasswordReset} /></div>}
         </section>
         <section className="grid min-w-0 gap-4 rounded-lg border border-border bg-card p-5" aria-labelledby="customer-google-link-title">
           <h3 id="customer-google-link-title" className="font-semibold">Googleアカウント連携</h3>

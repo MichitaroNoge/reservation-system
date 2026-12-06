@@ -132,7 +132,7 @@ export function ContactForm({ reservationNumber }: { reservationNumber?: string 
           </Label>
           <Input aria-required={true} {...register(name)} id={name} type={name === "email" ? "email" : "text"} autoComplete={name} maxLength={name === "name" ? 100 : 255} className="mt-2" readOnly={locked} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />{fieldError(name)}</div>)}</div>
       <div>
-        <Label htmlFor="category" required>問い合わせ種別
+        <Label htmlFor="category" required={reservation ? undefined : true}>問い合わせ種別
         </Label>
         <Select aria-required={true} {...register("category")} id="category" className="mt-2" disabled={!!reservation || locked} aria-invalid={!!errors.category} aria-describedby={errors.category ? "category-error" : undefined}>
           {!reservation && <option value="">選択してください</option>}{Object.entries(categories).map(([key, label]) =>

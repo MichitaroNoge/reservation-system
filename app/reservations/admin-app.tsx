@@ -2948,7 +2948,7 @@ function ReservationDrawer({
                 </button>
                 {isManualStatusOpen && (
                   <div className="mt-4 grid gap-5">
-                    <FormField label="変更先ステータス" required><Select value={manualStatus} onChange={event => setManualStatus(event.target.value as Status)}>{statusOptions.map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}</Select></FormField>
+                    <FormField label="変更先ステータス" required showRequirement={false}><Select value={manualStatus} onChange={event => setManualStatus(event.target.value as Status)}>{statusOptions.map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}</Select></FormField>
                     <FormField label="変更理由" required><Textarea value={manualStatusReason} onChange={event => setManualStatusReason(event.target.value)} placeholder="例: お客様から電話で変更依頼があったため" /></FormField>
                     {!canSaveManualStatus && <p className="text-sm text-muted-foreground">現在と異なる状態を選び、変更理由を入力してください。</p>}
                     <Button type="button" disabled={!canSaveManualStatus} onClick={saveManualStatus}>変更する</Button>

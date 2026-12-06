@@ -74,7 +74,7 @@ function InquiryReplyResolution({ replyId, busy, error, onResolve, restoreFocus 
       <DialogTitle>メールの送信結果を記録</DialogTitle>
       <DialogDescription className="mt-2">Resendの送信履歴に基づいて結果を記録します。メールは再送しません。</DialogDescription>
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-      <div className="mt-4"><FormField label="確認した結果" required><Select value={outcome} disabled={busy} onChange={event => { setOutcome(event.target.value as "sent" | "not_sent"); setChecked(false); }}><option value="not_sent">メール送信を終了し、履歴での回答を継続する</option><option value="sent">Resendで送信済みであることを確認した</option></Select></FormField></div>
+      <div className="mt-4"><FormField label="確認した結果" required showRequirement={false}><Select value={outcome} disabled={busy} onChange={event => { setOutcome(event.target.value as "sent" | "not_sent"); setChecked(false); }}><option value="not_sent">メール送信を終了し、履歴での回答を継続する</option><option value="sent">Resendで送信済みであることを確認した</option></Select></FormField></div>
       <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" aria-required="true" className="mt-1 size-4" checked={checked} disabled={busy} onChange={event => setChecked(event.target.checked)} /><span>送信履歴を確認しました。メールを再送せず、この結果を記録します。<FieldRequirement required /></span></label>
       <div className="mt-5 flex flex-wrap justify-end gap-3"><Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(false)}>戻る</Button><Button type="button" disabled={busy || !checked} onClick={async () => {
         if (busy || submitting.current) return;

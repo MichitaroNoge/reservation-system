@@ -42,6 +42,7 @@ import { CustomerBookingSchedule } from "./components/customer-booking-schedule"
 import { Icon } from "./components/common";
 import { CustomerAuthLink } from "./components/customer-auth-link";
 import { CustomerRequestSubmit } from "./components/customer-request-submit";
+import { CustomerPasswordReset } from "./components/customer-password-reset";
 import { CustomerSubmissionReview, ReviewFields } from "@/components/ui/customer-submission-review";
 import { paymentConditionLabel } from "@/lib/domain";
 import { GoogleCustomerAuthProvider,GoogleCustomerButton,useGoogleCustomer } from "./components/google-customer-auth";
@@ -66,7 +67,6 @@ import {
   useCustomerSession,
 } from "./hooks/use-customer-session";
 import { loadCustomerAccount, useCustomerAccount } from "./hooks/use-customer-account";
-import { FieldRequirement } from "@/components/ui/field-requirement";
 import { useReservationPolicy } from "./hooks/use-reservation-policy";
 import { emptyReservationForm,GroupReservationContactFields,GroupReservationFields,GroupReservationPeopleFields,isConfirmedReservationChangeRequest,isGroupBooking,MenuPicker,PaymentAndRemarksFields,type CustomerPortalMode } from "./reservation-shared";
 import type {
@@ -145,7 +145,7 @@ function CustomerPortalHome({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
   onLogout: () => void;
   contactVerificationStatus: "verified" | "invalid" | null;
   customerAccount: Customer | null;
@@ -375,7 +375,7 @@ function AccountProfileEditor({ account, onSave, onStateChange, headingLevel = "
         </dl>
       ) : (
         <form id="customer-profile-form" className="mt-4 grid gap-4" onSubmit={submit} noValidate>
-          <fieldset className="grid gap-2 sm:grid-cols-2"><legend className="mb-1 text-sm font-medium sm:col-span-2">利用者区分<FieldRequirement required /></legend><Button type="button" variant="outline" aria-pressed={accountType === "individual"} className={accountType === "individual" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "individual", { shouldValidate: true, shouldDirty: true })}>一般のお客様</Button><Button type="button" variant="outline" aria-pressed={accountType === "travel_agency"} className={accountType === "travel_agency" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "travel_agency", { shouldValidate: true, shouldDirty: true })}>旅行会社の担当者様</Button></fieldset>
+          <fieldset className="grid gap-2 sm:grid-cols-2"><legend className="mb-1 text-sm font-medium sm:col-span-2">利用者区分</legend><Button type="button" variant="outline" aria-pressed={accountType === "individual"} className={accountType === "individual" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "individual", { shouldValidate: true, shouldDirty: true })}>一般のお客様</Button><Button type="button" variant="outline" aria-pressed={accountType === "travel_agency"} className={accountType === "travel_agency" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "travel_agency", { shouldValidate: true, shouldDirty: true })}>旅行会社の担当者様</Button></fieldset>
           {accountType === "travel_agency" ? <><AuthField label="会社・支店名" required error={profileForm.formState.errors.companyBranchName?.message}><Input {...profileForm.register("companyBranchName")} /></AuthField><AuthField label="担当者名" required error={profileForm.formState.errors.contactPersonName?.message}><Input autoComplete="name" {...profileForm.register("contactPersonName")} /></AuthField></> : <AuthField label="氏名" required error={profileForm.formState.errors.name?.message}><Input autoComplete="name" {...profileForm.register("name")} /></AuthField>}
           <AuthField label="電話番号" required error={profileForm.formState.errors.phone?.message}><Input type="tel" inputMode="tel" autoComplete="tel" {...profileForm.register("phone")} /></AuthField>
           <AuthField label="住所" error={profileForm.formState.errors.address?.message}><Input autoComplete="street-address" {...profileForm.register("address")} /></AuthField>
@@ -441,7 +441,7 @@ function CustomerAccountAccessPanel({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
 }) {
   const travelAgency = isTravelAgencyAccount(registrationForm);
   const [showPassword, setShowPassword] = useState(false);
@@ -542,19 +542,7 @@ function CustomerAccountAccessPanel({
           </AuthField>
           {authError ? <Alert>{authError}</Alert> : null}
           <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="link"
-              className="justify-start px-0 text-xs"
-              disabled={busy}
-              onClick={async () => {
-                if (!(await loginForm.trigger("email", { shouldFocus: true }))) return;
-                loginForm.clearErrors("password");
-                onResetPassword(loginForm.getValues("email"));
-              }}
-            >
-              パスワードをお忘れですか？
-            </Button>
+            <CustomerPasswordReset email={loginForm.watch("email")} disabled={busy} onSend={onResetPassword} />
             <Button type="submit" className="sm:ml-auto" disabled={busy}>
               {busy && <LoaderCircle className="animate-spin" />}
               {busy ? "確認中" : "ログイン"}
@@ -576,7 +564,6 @@ function CustomerAccountAccessPanel({
           <fieldset className="grid gap-2 sm:grid-cols-2">
             <legend className="mb-1 text-sm font-medium sm:col-span-2">
               利用者区分
-              <FieldRequirement required />
             </legend>
             <Button
               type="button"
@@ -842,7 +829,7 @@ function CustomerReservationDashboard({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
   onConfirmedChange: (reservation: Reservation) => void;
   onChange: (reservation: Reservation) => void;
   onCancellation: (reservation: Reservation) => void;
@@ -1265,7 +1252,7 @@ function CustomerChangeRequestForm({
           {reservation && form.requestedDate && minimumDate && dateBlocked && <p role="alert" className="text-sm text-destructive">この変更は変更前・変更後とも利用日が{minimumDate}以降の場合に申請できます。</p>}
           <div className="form-fields reservation-date-fields">
             <FormField label="変更希望日" required>
-              <Input className="mt-2"
+              <Input
                 type="date"
                 min={pendingRequest ? undefined : minimumDate}
                 aria-invalid={Boolean(form.requestedDate && dateBlocked)}
@@ -1276,7 +1263,7 @@ function CustomerChangeRequestForm({
               />
             </FormField>
             <FormField label="開始時間" required>
-              <Input className="mt-2"
+              <Input
                 type="time"
                 value={form.requestedStartTime}
                 onChange={(event) =>
@@ -2046,17 +2033,10 @@ function CustomerPortal({
   };
 
   const sendCustomerPasswordReset = async (email: string) => {
-    if (accountSubmitting) return;
+    if (accountSubmitting) throw new Error("処理中です。完了後にもう一度お試しください。");
     setAccountSubmitting(true);
     try {
       await resetCustomerPassword(email);
-      notify("登録済みのメールアドレス宛てに再設定メールを送信します。迷惑メールフォルダもご確認ください。");
-    } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "パスワード再設定メールを送信できませんでした",
-      );
     } finally {
       setAccountSubmitting(false);
     }
@@ -2478,8 +2458,7 @@ function CustomerPortal({
                 {step === 1 && (
                   <div className="form-body narrow reservation-type-step">
                     <h1 id="booking-category-heading" className="sr-only">利用者区分</h1>
-                    <fieldset aria-labelledby="booking-category-heading booking-category-requirement" className="reservation-type-options">
-                      <legend id="booking-category-requirement"><FieldRequirement required /></legend>
+                    <fieldset aria-labelledby="booking-category-heading" className="reservation-type-options">
                       <button aria-pressed={(form.bookingType ?? "individual") === "individual"}
                         type="button"
                         className={
@@ -2545,8 +2524,7 @@ function CustomerPortal({
                 {step === 2 && (
                   <div className="form-body narrow reservation-type-step">
                     <h1 id="booking-type-heading" className="sr-only">予約種別</h1>
-                    <fieldset aria-labelledby="booking-type-heading booking-type-requirement" className="reservation-type-options">
-                      <legend id="booking-type-requirement"><FieldRequirement required /></legend>
+                    <fieldset aria-labelledby="booking-type-heading" className="reservation-type-options">
                       <button aria-pressed={form.status === STATUS.confirmedRequested}
                         type="button"
                         className={
@@ -2886,7 +2864,7 @@ function CustomerRequestLoginPanel({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
 }) {
   return (
     <>

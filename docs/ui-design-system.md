@@ -28,6 +28,8 @@
 
 色はglobals.cssの意味別トークンを使う。backgroundはページ、cardは白い面、primaryは主要操作、muted-foregroundは補足、destructive／warning／successは状態、border／input／ringは枠とフォーカス。画面専用の色を増やさない。
 
+2026-12-05追加：判別しやすい状態面には共通の `info-surface`（青系）・`warning-surface`（黄色系）・`destructive-surface`（赤系）を使用できる。既存の文字色・予約状態トークンは維持し、状態面の本文にはforegroundを使用する。
+
 ## デザインシステムの基礎（2026-11-15採用）
 
 実装の正本は`app/globals.css`のトークンと`components/ui`。既存の管理一覧・顧客フォーム・予約詳細を基準とし、shadcn/uiの初期デザインへの置き換えや業務画面の全面改修は行わない。

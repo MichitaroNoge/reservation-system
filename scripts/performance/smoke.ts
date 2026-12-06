@@ -46,7 +46,7 @@ async function main() {
     const saveStart = performance.now();
     const saved = await Promise.all([
       page.waitForResponse(r => r.url().endsWith("/api/reservations") && r.request().method() === "POST"),
-      dialog.getByRole("button", { name: "予約を登録する", exact: true }).click(),
+      dialog.getByRole("button", { name: "登録する", exact: true }).click(),
     ]);
     assert.equal(saved[0].status(), 201, await saved[0].text());
     results.registration = { ms: performance.now() - saveStart, reservation: (await saved[0].json()).reservation.id };

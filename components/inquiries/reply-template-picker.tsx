@@ -78,13 +78,13 @@ export function ReplyTemplatePicker({ getAdminToken, onInsert, disabled }: {
         </div>
         {error && <p role="alert" className="mx-5 mt-4 text-sm text-destructive sm:mx-6">{error}</p>}
         <div className="min-h-0 overflow-y-auto px-5 sm:px-6">
-          {loading ? <p role="status" className="py-6 text-sm text-muted-foreground">定型文を読み込み中…</p> : listError ? <div className="space-y-3 py-6"><p role="alert" className="text-sm text-destructive">{listError}</p><Button type="button" variant="outline" onClick={refresh}>再読み込み</Button></div> : !templates.length ? <p className="py-6 text-sm text-muted-foreground">有効な定型文はありません。回答本文は直接入力できます。</p> : <ul className="divide-y divide-border">
+          {loading ? <p role="status" className="py-6 text-sm text-muted-foreground">定型文を読み込み中…</p> : listError ? <div className="space-y-3 py-6"><p role="alert" className="text-sm text-destructive">{listError}</p><Button type="button" variant="outline" onClick={refresh}>再読み込み</Button></div> : !templates.length ? <p className="py-6 text-sm text-muted-foreground">有効な定型文はありません。</p> : <ul className="divide-y divide-border">
             {templates.slice((page - 1) * pageSize, page * pageSize).map(template => {
               const characters = Array.from(template.body), long = characters.length > 160 || template.body.split("\n").length > 3;
               return <li key={template.id} className="py-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="min-w-0 break-words text-sm font-semibold">{template.name}</h3>
-                  <Button type="button" variant="outline" size="sm" aria-label={template.name + "を挿入"} disabled={disabled || !!inserting || !template.isActive} onClick={() => void insert(template.id)}>{inserting === template.id && <LoaderCircle className="animate-spin" />}{inserting === template.id ? "挿入中…" : "この定型文を挿入"}</Button>
+                  <Button type="button" variant="outline" size="sm" aria-label={template.name + "を挿入する"} disabled={disabled || !!inserting || !template.isActive} onClick={() => void insert(template.id)}>{inserting === template.id && <LoaderCircle className="animate-spin" />}{inserting === template.id ? "挿入中…" : "挿入する"}</Button>
                 </div>
                 {!template.isActive ? <p className="text-sm text-muted-foreground">この定型文は無効になりました。</p> : <>
                   <p title={long ? template.body : undefined} className={"whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground" + (long ? " line-clamp-3" : "")}>{characters.length > 160 ? characters.slice(0, 160).join("") + "…" : template.body}</p>

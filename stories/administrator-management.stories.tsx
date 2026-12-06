@@ -40,29 +40,29 @@ export const Invite: Story = { play: async ({ canvasElement }) => {
   await userEvent.type(await canvas.findByLabelText(/招待先のメールアドレス/), "new-staff@example.test");
   await userEvent.click(await canvas.findByRole("button", { name: "管理者を招待" }));
   const dialog = within(await body.findByRole("dialog"));
-  await expect(dialog.getByRole("button", { name: "招待メールを送信" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "招待する" })).toBeDisabled();
   await userEvent.type(dialog.getByLabelText(/あなたの現在のパスワード/), "storybook-only");
   await userEvent.click(dialog.getByRole("checkbox"));
-  await userEvent.click(dialog.getByRole("button", { name: "招待メールを送信" }));
+  await userEvent.click(dialog.getByRole("button", { name: "招待する" }));
   await expect(await canvas.findByText(/招待メールを送信しました/)).toBeVisible();
 } };
 export const SaveError: Story = { args: { scenario: "saveError" }, play: async ({ canvasElement }) => {
   const canvas = within(canvasElement), body = within(canvasElement.ownerDocument.body);
-  await userEvent.click(await canvas.findByRole("button", { name: "管理者を解除" }));
+  await userEvent.click(await canvas.findByRole("button", { name: "権限を解除" }));
   const dialog = within(await body.findByRole("dialog"));
   await userEvent.type(dialog.getByLabelText(/あなたの現在のパスワード/), "storybook-only");
   await userEvent.click(dialog.getByRole("checkbox"));
-  await userEvent.click(dialog.getByRole("button", { name: "管理者権限を解除する" }));
+  await userEvent.click(dialog.getByRole("button", { name: "権限を解除" }));
   await expect(await dialog.findByRole("alert")).toHaveTextContent("セッションの失効に失敗しました");
-  await expect(dialog.getByRole("button", { name: "管理者権限を解除する" })).toBeEnabled();
+  await expect(dialog.getByRole("button", { name: "権限を解除" })).toBeEnabled();
 } };
 export const PasswordError: Story = { args: { scenario: "passwordError" }, play: async ({ canvasElement }) => {
   const canvas = within(canvasElement), body = within(canvasElement.ownerDocument.body);
-  await userEvent.click(await canvas.findByRole("button", { name: "管理者を解除" }));
+  await userEvent.click(await canvas.findByRole("button", { name: "権限を解除" }));
   const dialog = within(await body.findByRole("dialog"));
   await userEvent.type(dialog.getByLabelText(/あなたの現在のパスワード/), "incorrect");
   await userEvent.click(dialog.getByRole("checkbox"));
-  await userEvent.click(dialog.getByRole("button", { name: "管理者権限を解除する" }));
+  await userEvent.click(dialog.getByRole("button", { name: "権限を解除" }));
   await expect(await dialog.findByRole("alert")).toHaveTextContent("本人確認に失敗しました");
 } };
 export const ResendAndCancel: Story = { play: async ({ canvasElement }) => {
@@ -70,11 +70,11 @@ export const ResendAndCancel: Story = { play: async ({ canvasElement }) => {
   await userEvent.click(await canvas.findByRole("button", { name: "invited@example.testに再送" }));
   let dialog = within(await body.findByRole("dialog"));
   await userEvent.type(dialog.getByLabelText(/あなたの現在のパスワード/), "storybook-only");
-  await userEvent.click(dialog.getByRole("checkbox")); await userEvent.click(dialog.getByRole("button", { name: "招待メールを再送" }));
+  await userEvent.click(dialog.getByRole("checkbox")); await userEvent.click(dialog.getByRole("button", { name: "再送する" }));
   await expect(await canvas.findByText(/招待メールを送信しました/)).toBeVisible();
-  await userEvent.click(await canvas.findByRole("button", { name: "invited@example.testの招待を取り消す" }));
+  await userEvent.click(await canvas.findByRole("button", { name: "invited@example.testの招待取消" }));
   dialog = within(await body.findByRole("dialog"));
   await userEvent.type(dialog.getByLabelText(/あなたの現在のパスワード/), "storybook-only");
-  await userEvent.click(dialog.getByRole("checkbox")); await userEvent.click(dialog.getByRole("button", { name: "招待を取り消す" }));
+  await userEvent.click(dialog.getByRole("checkbox")); await userEvent.click(dialog.getByRole("button", { name: "招待取消" }));
   await expect(await canvas.findByText("取り消し済み")).toBeVisible();
 } };

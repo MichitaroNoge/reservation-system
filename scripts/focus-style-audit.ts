@@ -39,8 +39,8 @@ async function main() {
       assert.equal(focus.tag, "BUTTON"); assert.match(focus.text ?? "", /^予約申請/); assert.equal(focus.visible, true); assert.match(focus.ring, /2px/, "Keyboard focus must remain visible on actions");
       records.push({ name: `tab-${label}`, ...focus });
       await page.screenshot({ path: `${folder}/tab-${label}.jpg` });
-      await page.getByRole("button", { name: /^予約申請/ }).click(); await heading(page, "利用者区分を選択", `booking-${label}`);
-      await page.getByRole("button", { name: "予約種別へ", exact: true }).click(); await heading(page, "予約種別を選択", `booking-type-${label}`);
+      await page.getByRole("button", { name: /^予約申請/ }).click(); await heading(page, "利用者区分", `booking-${label}`);
+      await page.getByRole("button", { name: "次へ", exact: true }).click(); await heading(page, "予約種別", `booking-type-${label}`);
       await context.close();
     }
     await writeFile(`${folder}/results.json`, JSON.stringify(records, null, 2));

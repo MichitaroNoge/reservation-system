@@ -61,11 +61,11 @@ function SenderSettings({ settings, allowedFromEmails, getAdminToken, notify }: 
   const save = form.handleSubmit(async values => { setError(""); try { const result = await requestJson<{ settings: EmailSettings }>("/api/email-settings", { authToken: await getAdminToken(), method: "PUT", body: JSON.stringify(values) }); form.reset(result.settings); notify("メール送信設定を保存しました。", "success"); } catch (caught) { setError(caught instanceof Error ? caught.message : "保存できませんでした。"); } });
   return <Card className="overflow-hidden"><div className="p-5"><h2 className="font-semibold">メール送信設定</h2></div><form onSubmit={save} noValidate><fieldset disabled={form.formState.isSubmitting} className="grid gap-5 px-5 pb-5 sm:grid-cols-2">
     <FormField label="送信者名" required error={form.formState.errors.senderName?.message}><Input {...form.register("senderName")} /></FormField>
-    <FormField label="送信元メールアドレス" required error={form.formState.errors.fromEmail?.message}><Select {...form.register("fromEmail")}>{allowedFromEmails.map(email => <option key={email} value={email}>{email}</option>)}</Select></FormField>
+    <FormField label="送信元メールアドレス" required showRequirement={!allowedFromEmails.includes(form.watch("fromEmail"))} error={form.formState.errors.fromEmail?.message}><Select {...form.register("fromEmail")}>{allowedFromEmails.map(email => <option key={email} value={email}>{email}</option>)}</Select></FormField>
     <label className="flex items-center gap-3 text-sm sm:col-span-2"><input type="checkbox" {...form.register("replyToEnabled")} className="size-4 accent-primary" />指定したアドレスで返信を受け付ける</label>
     {enabled && <FormField label="返信先メールアドレス" required error={form.formState.errors.replyToEmail?.message}><Input type="email" {...form.register("replyToEmail")} /></FormField>}
     {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
-  </fieldset><AdminActions><Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>{form.formState.isSubmitting ? "保存中…" : "送信設定を保存する"}</Button></AdminActions></form></Card>;
+  </fieldset><AdminActions><Button type="submit" disabled={form.formState.isSubmitting || !form.formState.isDirty}>{form.formState.isSubmitting ? "保存中…" : "保存する"}</Button></AdminActions></form></Card>;
 }
 
 const templateSchema = z.object({ subject: z.string().trim().min(1, "件名を入力してください。"), body: z.string().min(1, "本文を入力してください。"), isActive: z.boolean() });
@@ -76,7 +76,7 @@ function TemplateEditor({ template, getAdminToken, onClose, onSaved }: { templat
   const [preview, setPreview] = useState<{ subject: string; body: string } | null>(null);
   const saveValues = async (values: z.infer<typeof templateSchema>) => { const result = await requestJson<{ template: EmailTemplate }>(`/api/email-templates/${template.templateKey}`, { authToken: await getAdminToken(), method: "PUT", body: JSON.stringify({ ...template, ...values }) }); onSaved(result.template); };
   const save = form.handleSubmit(async values => { setError(""); try {
-    if (template.isActive && !values.isActive) await confirm({ title: "この種類のメールを停止しますか？", description: "このテンプレートを使用するメールが送信されなくなります。編集した件名・本文も保存します。", details: <p className="text-sm">{template.name}</p>, confirmLabel: "停止して保存する", destructive: true, onConfirm: () => saveValues(values) });
+    if (template.isActive && !values.isActive) await confirm({ title: "この種類のメールを停止しますか？", description: "このテンプレートを使用するメールが送信されなくなります。編集した件名・本文も保存します。", details: <p className="text-sm">{template.name}</p>, confirmLabel: "停止して保存", destructive: true, onConfirm: () => saveValues(values) });
     else await saveValues(values);
   } catch (caught) { setError(caught instanceof Error ? caught.message : "保存できませんでした。"); } });
   const showPreview = form.handleSubmit(async values => { setError(""); setPreviewing(true); try { const result = await requestJson<{ preview: { subject: string; body: string } }>("/api/email-templates/preview", { authToken: await getAdminToken(), method: "POST", body: JSON.stringify({ ...template, ...values }) }); setPreview(result.preview); } catch (caught) { setError(caught instanceof Error ? caught.message : "プレビューを作成できませんでした。"); } finally { setPreviewing(false); } });

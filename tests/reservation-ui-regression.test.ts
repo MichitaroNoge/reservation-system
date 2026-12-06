@@ -116,7 +116,7 @@ test("reservation and cancellation approval screens stay separated", async () =>
   assert.match(pageSource, /reservations\.map\([\s\S]*onClick=\{[\s\S]*onSelect\(reservation\)/);
   assert.match(pageSource, /filteredRows\.map\([\s\S]*void openChange\(request\)/);
   const changeReviewSource = await readFile(path.join(process.cwd(), "app/reservations/components/reservation-change-review-dialog.tsx"), "utf8");
-  assert.match(changeReviewSource, /変更前・変更後/);
+  assert.match(changeReviewSource, /aria-label="予約変更の比較"/);
   assert.match(changeReviewSource, /予約の基本情報（現在）/);
   assert.doesNotMatch(changeReviewSource, /updateReservation|assignStores|updateStatus|updateConfirmationContact/);
   assert.match(pageSource, /event\.stopPropagation\(\);[\s\S]*onSelect\(reservation\)/);
@@ -174,9 +174,9 @@ test("reservation and cancellation approval screens stay separated", async () =>
   assert.match(pageSource, /確認メールを送信しました/);
   assert.match(pageSource, /件が失敗しました/);
   assert.match(pageSource, /確認メールを送信/);
-  assert.match(pageSource, /手動で連絡済みにする/);
+  assert.match(pageSource, /連絡済みにする/);
   assert.match(pageSource, /sendEmail: mode === "send"/);
-  assert.match(pageSource, /確認メール一括送信/);
+  assert.match(pageSource, /一括送信/);
   assert.match(pageSource, /送信中/);
   assert.match(pageSource, /確認メールを送信しますか？/);
   const interactionSource = await readFile(path.join(process.cwd(), "components/ui/admin-interactions.tsx"), "utf8");

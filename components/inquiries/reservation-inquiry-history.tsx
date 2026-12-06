@@ -12,11 +12,11 @@ type Props = { reservationNumber: string; audience: "customer" | "admin"; getTok
 export function ReservationInquiryHistoryButton(props: Props) {
   const [open, setOpen] = useState(false);
   return <>
-    <Button type="button" variant="outline" className={props.className ?? "min-h-11"} disabled={props.disabled} title={props.disabledReason} onClick={() => setOpen(true)}>{props.audience === "admin" && <MessageSquare className="size-4" />}{props.audience === "customer" ? "問い合わせ履歴" : "問い合わせ・回答履歴"}</Button>
+    <Button type="button" variant="outline" className={props.className ?? "min-h-11"} disabled={props.disabled} title={props.disabledReason} onClick={() => setOpen(true)}>{props.audience === "admin" && <MessageSquare className="size-4" />}問い合わせ履歴</Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-3xl p-5 sm:p-6">
         <div className="mb-5 flex items-start justify-between gap-3">
-          <div><DialogTitle className="text-lg font-semibold">予約の問い合わせ・回答履歴</DialogTitle><DialogDescription className="mt-1 text-sm text-muted-foreground">{props.reservationNumber} に紐づく問い合わせと回答を確認できます。</DialogDescription></div>
+          <div><DialogTitle className="text-lg font-semibold">予約の問い合わせ・回答履歴</DialogTitle><DialogDescription className="mt-1 text-sm text-muted-foreground">対象予約：{props.reservationNumber}</DialogDescription></div>
           <Button type="button" variant="ghost" size="icon" aria-label="問い合わせ履歴を閉じる" onClick={() => setOpen(false)}><X className="size-5" /></Button>
         </div>
         {open && <ReservationInquiryHistory key={`${props.audience}:${props.reservationNumber}`} {...props} />}
@@ -52,8 +52,7 @@ export function ReservationInquiryHistory({ reservationNumber, audience, getToke
     return () => { cancelled = true; controller.abort(); };
   }, [reservationNumber, audience, page, reload]);
   return <div className="space-y-4 text-sm">
-    <div className="flex items-center justify-between gap-3">
-      <p className="text-muted-foreground" aria-live="polite">{loading ? "履歴を読み込み中…" : error ? "履歴を取得できませんでした。" : `問い合わせ ${data?.total ?? 0}件`}</p>
+    <div className="flex justify-end">
       <Button type="button" variant="ghost" size="icon" aria-label="やり取りの履歴を再読み込み" disabled={loading} onClick={() => setReload(value => value + 1)}><RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} /></Button>
     </div>
     {error ? <p role="alert" className="text-destructive">{error}</p> : loading ? <p role="status">問い合わせを読み込んでいます。</p> : !data?.inquiries.length ? <p className="py-5 text-center text-muted-foreground">この予約についての問い合わせはまだありません。</p> : <>
@@ -87,7 +86,7 @@ function InquiryThread({ number, audience, getToken }: Omit<Props, "reservationN
     })();
     return () => { cancelled = true; controller.abort(); };
   }, [number, audience, reload]);
-  if (error) return <div className="space-y-3"><p role="alert" className="text-destructive">{error}</p><Button type="button" variant="outline" onClick={() => setReload(value => value + 1)}>やり取りを再読み込み</Button></div>;
+  if (error) return <div className="space-y-3"><p role="alert" className="text-destructive">{error}</p><Button type="button" variant="outline" onClick={() => setReload(value => value + 1)}>{audience === "admin" ? "再読み込み" : "やり取りを再読み込み"}</Button></div>;
   if (!detail) return <p role="status" className="text-muted-foreground">やり取りを読み込み中…</p>;
   return <InquiryConversation detail={detail} admin={audience === "admin"} />;
 }

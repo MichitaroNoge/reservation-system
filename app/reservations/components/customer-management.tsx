@@ -115,13 +115,13 @@ export function CustomerManagement({ customers, inactiveCustomers, onSaveCustome
     <ListPanel>
       <ListToolbar>
         <div>
-          <small className="block text-xs text-muted-foreground">登録されたアカウントを表示します。管理者が代理入力した予約者は登録されません。</small>
+          <small className="block text-xs text-muted-foreground">会員登録済みのお客様を表示します。代理入力した予約者は含みません。</small>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <ResultCount count={customers.length} />
           {inactiveCustomers.length ? (
             <Button type="button" variant="outline" size="sm" onClick={() => setShowInactive((current) => !current)}>
-              {showInactive ? "無効アカウントを隠す" : `無効アカウントを表示 (${inactiveCustomers.length})`}
+              {showInactive ? "無効を隠す" : `無効を表示 (${inactiveCustomers.length})`}
             </Button>
           ) : null}
         </div>

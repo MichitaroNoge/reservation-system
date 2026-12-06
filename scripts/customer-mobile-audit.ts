@@ -47,10 +47,10 @@ async function main() {
       const page = await context.newPage();
       page.setDefaultTimeout(60000); page.setDefaultNavigationTimeout(120000);
       await page.goto(base + "/reserve");
-      await page.getByRole("heading", { name: "利用者区分を選択", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "利用者区分", exact: true }).waitFor();
       await capture(page, "booking-category", width);
       await page.getByRole("button", { name: "次へ", exact: true }).click();
-      await page.getByRole("heading", { name: "予約種別を選択", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "予約種別", exact: true }).waitFor();
       await capture(page, "booking-type", width);
       await page.getByRole("button", { name: "次へ", exact: true }).click();
       await page.getByRole("heading", { name: "日時と人数", exact: true }).waitFor();

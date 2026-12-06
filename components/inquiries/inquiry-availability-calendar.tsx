@@ -20,7 +20,7 @@ type Snapshot = { date: string; reservations: AvailabilityReservation[]; menus: 
 export function InquiryAvailabilityCalendar({ availability, getAdminToken }: { availability: InquiryAvailability; getAdminToken: () => Promise<string> }) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger asChild><Button type="button" variant="outline" className="mt-3 min-h-11"><CalendarDays className="size-4" />予約状況を確認</Button></DialogTrigger>
+    <DialogTrigger asChild><Button type="button" variant="outline" className="mt-3 min-h-11"><CalendarDays className="size-4" />予約状況</Button></DialogTrigger>
     {open && <CalendarDialog availability={availability} getAdminToken={getAdminToken} onClose={() => setOpen(false)} />}
   </Dialog>;
 }
@@ -99,6 +99,6 @@ function CalendarDialog({ availability, getAdminToken, onClose }: { availability
         <p className="text-xs text-muted-foreground">最終更新 {new Date(current.updatedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（60秒ごとに更新）</p>
       </>}
     </div>
-    <footer className="flex justify-end border-t border-border px-4 py-3"><Button type="button" variant="outline" className="min-h-11" onClick={onClose}>閉じて回答に戻る</Button></footer>
+    <footer className="flex justify-end border-t border-border px-4 py-3"><Button type="button" variant="outline" className="min-h-11" onClick={onClose}>閉じる</Button></footer>
   </DialogContent>;
 }

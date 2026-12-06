@@ -30,7 +30,7 @@ export function InquiryAdminSupport({ detail, busy, error, success, onRetryRecei
     <Dialog open={infoOpen} onOpenChange={value => { if (!busy) { if (value) onOpen(); setInfoOpen(value); } }}>
       <DialogTrigger asChild><Button type="button" variant="outline" size="sm" disabled={busy}><Info aria-hidden="true" />受付情報</Button></DialogTrigger>
       <DialogContent className="p-5 sm:p-6" onInteractOutside={event => { if (busy) event.preventDefault(); }}>
-        <div className="mb-5 flex items-start justify-between gap-3"><div><DialogTitle>受付情報</DialogTitle><DialogDescription className="mt-1">受付日時・種別・メール配送の確認</DialogDescription></div><Button type="button" variant="ghost" size="icon" aria-label="受付情報を閉じる" disabled={busy} onClick={() => setInfoOpen(false)}><X /></Button></div>
+        <div className="mb-5 flex items-start justify-between gap-3"><div><DialogTitle>受付情報</DialogTitle><DialogDescription className="sr-only">受付日時・種別・メール配送の確認</DialogDescription></div><Button type="button" variant="ghost" size="icon" aria-label="受付情報を閉じる" disabled={busy} onClick={() => setInfoOpen(false)}><X /></Button></div>
         {feedback}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
           <dt className="text-muted-foreground">受付日時</dt><dd>{inquiryDate(detail.inquiry.createdAt)}</dd>
@@ -39,18 +39,18 @@ export function InquiryAdminSupport({ detail, busy, error, success, onRetryRecei
           <dt className="text-muted-foreground">受付メール</dt><dd>{mailStatusLabels[detail.inquiry.receiptEmailStatus]}</dd>
         </dl>
         <div className="mt-5 flex flex-wrap gap-2">
-          {detail.inquiry.reservationNumber && <Button type="button" variant="outline" disabled={busy} onClick={() => { setInfoOpen(false); onOpenReservation(); }}>予約詳細を開く</Button>}
-          {detail.inquiry.receiptEmailStatus !== "sent" && <Button type="button" variant="outline" disabled={busy} onClick={() => void confirm({ title: "受付メールを再試行しますか？", description: "同じ問い合わせの受付メールを再試行の対象にします。", details: <p className="break-words text-sm">{detail.inquiry.number} / {detail.inquiry.email}</p>, confirmLabel: "受付メールを再試行する", onConfirm: async () => (await onRetryReceipt()) === false ? false : undefined })}>受付メールを再試行</Button>}
+          {detail.inquiry.reservationNumber && <Button type="button" variant="outline" disabled={busy} onClick={() => { setInfoOpen(false); onOpenReservation(); }}>予約内容</Button>}
+          {detail.inquiry.receiptEmailStatus !== "sent" && <Button type="button" variant="outline" disabled={busy} onClick={() => void confirm({ title: "受付メールを再試行しますか？", description: "同じ問い合わせの受付メールを再試行の対象にします。", details: <p className="break-words text-sm">{detail.inquiry.number} / {detail.inquiry.email}</p>, confirmLabel: "送信を再試行", onConfirm: async () => (await onRetryReceipt()) === false ? false : undefined })}>送信を再試行</Button>}
         </div>
         <div className="mt-5 flex justify-end"><Button type="button" variant="outline" disabled={busy} onClick={() => setInfoOpen(false)}>閉じる</Button></div>
       </DialogContent>
     </Dialog>
     <Dialog open={historyOpen} onOpenChange={value => { if (!busy) { if (value) onOpen(); onHistoryOpenChange(value); } }}>
-      <DialogTrigger asChild><Button type="button" variant="outline" size="sm" disabled={busy}><History aria-hidden="true" />回答履歴（{detail.replies.length}件）</Button></DialogTrigger>
+      <DialogTrigger asChild><Button type="button" variant="outline" size="sm" disabled={busy}><History aria-hidden="true" />回答履歴</Button></DialogTrigger>
       <DialogContent ref={historyContent} className="max-w-3xl p-5 sm:p-6" onInteractOutside={event => { if (busy) event.preventDefault(); }}>
-        <div className="mb-5 flex items-start justify-between gap-3"><div><DialogTitle>回答履歴</DialogTitle><DialogDescription className="mt-1">過去の回答とメール配送状況</DialogDescription></div><Button type="button" variant="ghost" size="icon" aria-label="回答履歴を閉じる" disabled={busy} onClick={() => onHistoryOpenChange(false)}><X /></Button></div>
+        <div className="mb-5 flex items-start justify-between gap-3"><div><DialogTitle>回答履歴</DialogTitle><DialogDescription className="sr-only">過去の回答とメール配送状況</DialogDescription></div><Button type="button" variant="ghost" size="icon" aria-label="回答履歴を閉じる" disabled={busy} onClick={() => onHistoryOpenChange(false)}><X /></Button></div>
         {feedback}
-        {!!pending.length && <p className="mb-4 text-sm leading-6 text-muted-foreground">送信待ち・送信中のメールは自動で処理されます。失敗した場合や状況が長く変わらない場合は、対象のメールを再試行できます。初回から23時間、または試行回数の上限に達した場合は、送信履歴を確認して結果を記録してください。</p>}
+        {!!pending.length && <p className="mb-4 text-sm leading-6 text-muted-foreground">送信失敗・停滞時は再試行できます。再試行できない場合は、送信履歴を確認して結果を記録してください。</p>}
         {!detail.replies.length ? <p className="text-sm text-muted-foreground">回答履歴はまだありません。</p> : <InquiryConversation detail={detail} admin onlyReplies replyActions={reply => <InquiryReplyActions reply={reply} busy={busy} error={error} onRetry={onRetryReply} onResolve={onResolveReply} allowPendingRecovery restoreFocus={() => historyContent.current?.focus()} />} />}
         <div className="mt-5 flex justify-end"><Button type="button" variant="outline" disabled={busy} onClick={() => onHistoryOpenChange(false)}>閉じる</Button></div>
       </DialogContent>

@@ -42,6 +42,7 @@ import { CustomerBookingSchedule } from "./components/customer-booking-schedule"
 import { Icon } from "./components/common";
 import { CustomerAuthLink } from "./components/customer-auth-link";
 import { CustomerRequestSubmit } from "./components/customer-request-submit";
+import { CustomerPasswordReset } from "./components/customer-password-reset";
 import { CustomerSubmissionReview, ReviewFields } from "@/components/ui/customer-submission-review";
 import { paymentConditionLabel } from "@/lib/domain";
 import { GoogleCustomerAuthProvider,GoogleCustomerButton,useGoogleCustomer } from "./components/google-customer-auth";
@@ -66,7 +67,6 @@ import {
   useCustomerSession,
 } from "./hooks/use-customer-session";
 import { loadCustomerAccount, useCustomerAccount } from "./hooks/use-customer-account";
-import { FieldRequirement } from "@/components/ui/field-requirement";
 import { useReservationPolicy } from "./hooks/use-reservation-policy";
 import { emptyReservationForm,GroupReservationContactFields,GroupReservationFields,GroupReservationPeopleFields,isConfirmedReservationChangeRequest,isGroupBooking,MenuPicker,PaymentAndRemarksFields,type CustomerPortalMode } from "./reservation-shared";
 import type {
@@ -145,7 +145,7 @@ function CustomerPortalHome({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
   onLogout: () => void;
   contactVerificationStatus: "verified" | "invalid" | null;
   customerAccount: Customer | null;
@@ -173,11 +173,9 @@ function CustomerPortalHome({
         <nav aria-label="予約・お問い合わせのお手続き" className="mb-6 grid gap-3 sm:grid-cols-2">
           <Button type="button" variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left" onClick={onOpenReservation}>
             <strong className="text-base">予約申請</strong>
-            <span className="text-sm font-normal">仮予約または本予約を申し込みます</span>
           </Button>
           <Button type="button" variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left" onClick={onOpenAccount}>
             <strong className="text-base">予約確認・変更・キャンセル</strong>
-            <span className="text-sm font-normal">予約の確認、変更申請、キャンセル申請を行います</span>
           </Button>
           <Button asChild variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left">
             <Link href="/contact">
@@ -188,7 +186,6 @@ function CustomerPortalHome({
           <Button asChild variant="outline" className="h-auto min-h-24 flex-col items-start gap-2 whitespace-normal p-5 text-left">
             <Link href="/contact/history">
               <strong className="text-base">問い合わせ履歴</strong>
-              <span className="text-sm font-normal">これまでのお問い合わせと店舗からの回答を確認します</span>
             </Link>
           </Button>
         </nav>
@@ -240,7 +237,7 @@ function CustomerPortalHome({
       {isLoggedIn && accountLoadError && <Alert className="border-destructive/40 text-destructive"><p>{accountLoadError}</p><Button type="button" className="mt-3" variant="outline" disabled={customerAuthLoading} onClick={onRetryAccount}>再読み込み</Button></Alert>}
       {isSettings && isLoggedIn && !customerAccount && !customerAuthLoading && !accountLoadError && (
         <div className="grid gap-3">
-          <Alert>アカウント情報の保存が完了していません。プロフィールを保存すると登録が完了します。</Alert>
+          <Alert>お客様情報を保存して登録を完了してください。</Alert>
           <AccountProfileEditor account={{ name: googleCustomer?.user?.displayName ?? "", contactPersonName: googleCustomer?.user?.displayName ?? "", contact: customerEmail, phone: "" }} onSave={onUpdateAccount} onStateChange={setProfileState} />
         </div>
       )}
@@ -248,7 +245,7 @@ function CustomerPortalHome({
       {isSettings && isLoggedIn && profileReady && (
         <Card className="p-5">
           <h3 className="font-semibold">追加の連絡先メールアドレス</h3>
-          <p className="mt-1 text-sm text-muted-foreground">確認済みのアドレスにも予約に関する案内を送信します。最大5件まで登録できます。</p>
+          <p className="mt-1 text-sm text-muted-foreground">確認済みの追加アドレスにも予約案内を送信します（最大5件）。</p>
           <div className="mt-4 grid gap-2">{contactEmails.map((item) => <div key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 [overflow-wrap:anywhere]">{item.email}</span><div className="flex items-center gap-2"><Badge variant={item.verifiedAt ? "success" : "secondary"}>{item.verifiedAt ? "確認済み" : "確認待ち"}</Badge><Button type="button" size="sm" variant="outline" disabled={contactSubmitting} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onRemoveContactEmail(item.id); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "追加連絡先を削除できませんでした。"); } finally { setContactSubmitting(false); } }}>削除</Button></div></div>)}</div>
           <Label required htmlFor="additional-contact-email" className="mt-4 block">追加するメールアドレス</Label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row"><Input aria-required={true} id="additional-contact-email" type="email" placeholder="追加するメールアドレス" value={additionalEmail} onChange={(event) => { setAdditionalEmail(event.target.value); setContactEmailError(""); }} /><Button type="button" disabled={!additionalEmail || contactSubmitting || contactEmails.length >= 5} onClick={async () => { setContactSubmitting(true); setContactEmailError(""); try { await onAddContactEmail(additionalEmail); setAdditionalEmail(""); } catch (error) { setContactEmailError(error instanceof Error ? error.message : "確認メールを送信できませんでした。"); } finally { setContactSubmitting(false); } }}>{contactSubmitting ? "送信中" : "確認メールを送信"}</Button></div>
@@ -378,7 +375,7 @@ function AccountProfileEditor({ account, onSave, onStateChange, headingLevel = "
         </dl>
       ) : (
         <form id="customer-profile-form" className="mt-4 grid gap-4" onSubmit={submit} noValidate>
-          <fieldset className="grid gap-2 sm:grid-cols-2"><legend className="mb-1 text-sm font-medium sm:col-span-2">利用者区分<FieldRequirement required /></legend><Button type="button" variant="outline" aria-pressed={accountType === "individual"} className={accountType === "individual" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "individual", { shouldValidate: true, shouldDirty: true })}>一般のお客様</Button><Button type="button" variant="outline" aria-pressed={accountType === "travel_agency"} className={accountType === "travel_agency" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "travel_agency", { shouldValidate: true, shouldDirty: true })}>旅行会社の担当者様</Button></fieldset>
+          <fieldset className="grid gap-2 sm:grid-cols-2"><legend className="mb-1 text-sm font-medium sm:col-span-2">利用者区分</legend><Button type="button" variant="outline" aria-pressed={accountType === "individual"} className={accountType === "individual" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "individual", { shouldValidate: true, shouldDirty: true })}>一般のお客様</Button><Button type="button" variant="outline" aria-pressed={accountType === "travel_agency"} className={accountType === "travel_agency" ? "border-primary bg-primary/5 text-primary" : ""} onClick={() => profileForm.setValue("accountType", "travel_agency", { shouldValidate: true, shouldDirty: true })}>旅行会社の担当者様</Button></fieldset>
           {accountType === "travel_agency" ? <><AuthField label="会社・支店名" required error={profileForm.formState.errors.companyBranchName?.message}><Input {...profileForm.register("companyBranchName")} /></AuthField><AuthField label="担当者名" required error={profileForm.formState.errors.contactPersonName?.message}><Input autoComplete="name" {...profileForm.register("contactPersonName")} /></AuthField></> : <AuthField label="氏名" required error={profileForm.formState.errors.name?.message}><Input autoComplete="name" {...profileForm.register("name")} /></AuthField>}
           <AuthField label="電話番号" required error={profileForm.formState.errors.phone?.message}><Input type="tel" inputMode="tel" autoComplete="tel" {...profileForm.register("phone")} /></AuthField>
           <AuthField label="住所" error={profileForm.formState.errors.address?.message}><Input autoComplete="street-address" {...profileForm.register("address")} /></AuthField>
@@ -444,7 +441,7 @@ function CustomerAccountAccessPanel({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
 }) {
   const travelAgency = isTravelAgencyAccount(registrationForm);
   const [showPassword, setShowPassword] = useState(false);
@@ -488,10 +485,7 @@ function CustomerAccountAccessPanel({
   return (
     <section className="@container overflow-hidden bg-card text-card-foreground" aria-label={bookingMode === "login" ? "ログイン方法" : "新規登録方法"}>
       {inline && <div className="mb-4 grid grid-cols-2 gap-3"><Button type="button" variant={bookingMode === "login" ? "default" : "outline"} aria-pressed={bookingMode === "login"} disabled={busy} onClick={() => onBookingModeChange("login")}>ログイン</Button><Button type="button" variant={bookingMode === "register" ? "default" : "outline"} aria-pressed={bookingMode === "register"} disabled={busy} onClick={() => onBookingModeChange("register")}>新規登録</Button></div>}
-      <h1 className="px-5 pt-4 text-xl font-semibold">{bookingMode === "login" ? "ログイン" : "新規登録"}</h1>
-      <p className="px-5 pb-3 pt-2 text-sm leading-6 text-muted-foreground">
-        {bookingMode === "login" ? "メールアドレスまたはGoogleアカウントでログインしてください。" : "メールアドレスまたはGoogleアカウントで新規登録できます。"}
-      </p>
+      <h1 className="px-5 py-4 text-xl font-semibold">{bookingMode === "login" ? "ログイン" : "新規登録"}</h1>
       <div className="grid border-t @min-[640px]:grid-cols-2">
       <div className="min-w-0 @min-[640px]:border-r">
       {bookingMode === "login" && <div>
@@ -548,19 +542,7 @@ function CustomerAccountAccessPanel({
           </AuthField>
           {authError ? <Alert>{authError}</Alert> : null}
           <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <Button
-              type="button"
-              variant="link"
-              className="justify-start px-0 text-xs"
-              disabled={busy}
-              onClick={async () => {
-                if (!(await loginForm.trigger("email", { shouldFocus: true }))) return;
-                loginForm.clearErrors("password");
-                onResetPassword(loginForm.getValues("email"));
-              }}
-            >
-              パスワードをお忘れですか？
-            </Button>
+            <CustomerPasswordReset email={loginForm.watch("email")} disabled={busy} onSend={onResetPassword} />
             <Button type="submit" className="sm:ml-auto" disabled={busy}>
               {busy && <LoaderCircle className="animate-spin" />}
               {busy ? "確認中" : "ログイン"}
@@ -582,7 +564,6 @@ function CustomerAccountAccessPanel({
           <fieldset className="grid gap-2 sm:grid-cols-2">
             <legend className="mb-1 text-sm font-medium sm:col-span-2">
               利用者区分
-              <FieldRequirement required />
             </legend>
             <Button
               type="button"
@@ -751,14 +732,13 @@ function CustomerAccountAccessPanel({
       <section className="order-first grid min-w-0 content-start gap-4 border-b p-5 sm:p-6 @min-[640px]:order-last @min-[640px]:border-b-0" aria-label={bookingMode === "login" ? "Googleアカウントでログイン" : "Googleアカウントで登録"}>
         <h3 className="text-base font-semibold">{bookingMode === "login" ? "Googleアカウントでログイン" : "Googleアカウントで登録"}</h3>
         <GoogleCustomerButton registration={bookingMode === "register"} />
-        <p className="text-sm leading-6 text-muted-foreground">{bookingMode === "login" ? "Googleアカウントを選択してログインできます。" : "Googleで認証した後、お客様情報を登録します。パスワードの入力は不要です。"}</p>
       </section>
       </div>
       {!inline && <div className="border-t p-5 text-sm sm:p-6">
         {bookingMode === "login" ? <p>アカウントをお持ちでない方は、<CustomerAuthLink href="/register" className="font-semibold text-primary underline underline-offset-4">新規登録へ</CustomerAuthLink></p> : <p>すでにアカウントをお持ちの方は、<CustomerAuthLink href="/login" className="font-semibold text-primary underline underline-offset-4">ログインへ</CustomerAuthLink></p>}
         {bookingMode === "login" && <div className="mt-4 border-t border-border pt-4">
           <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">ログインせずにお問い合わせ</Link>
-          <p className="text-sm leading-6 text-muted-foreground">空き状況やその他のご質問は、ログインせずにお問い合わせいただけます。</p>
+          <p className="text-sm leading-6 text-muted-foreground">空き状況のご相談も受け付けます。</p>
         </div>}
       </div>}
     </section>
@@ -849,7 +829,7 @@ function CustomerReservationDashboard({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
   onConfirmedChange: (reservation: Reservation) => void;
   onChange: (reservation: Reservation) => void;
   onCancellation: (reservation: Reservation) => void;
@@ -1268,12 +1248,11 @@ function CustomerChangeRequestForm({
             onFormChange={onFormChange}
           />
           {policyError && <p role="alert" className="text-sm text-destructive">{policyError}</p>}
-          {policy && <p className="text-sm text-muted-foreground">キャンセル料の対象外で、人数だけを変更する場合は前日まで申請できます。その他の変更は、変更前・変更後とも利用日の{policy.days}日前までに申請してください。</p>}
           {!reservation && <p role="alert" className="text-sm text-destructive">変更対象の予約を確認できません。予約IDを確認してください。</p>}
           {reservation && form.requestedDate && minimumDate && dateBlocked && <p role="alert" className="text-sm text-destructive">この変更は変更前・変更後とも利用日が{minimumDate}以降の場合に申請できます。</p>}
           <div className="form-fields reservation-date-fields">
             <FormField label="変更希望日" required>
-              <Input className="mt-2"
+              <Input
                 type="date"
                 min={pendingRequest ? undefined : minimumDate}
                 aria-invalid={Boolean(form.requestedDate && dateBlocked)}
@@ -1284,7 +1263,7 @@ function CustomerChangeRequestForm({
               />
             </FormField>
             <FormField label="開始時間" required>
-              <Input className="mt-2"
+              <Input
                 type="time"
                 value={form.requestedStartTime}
                 onChange={(event) =>
@@ -1309,7 +1288,7 @@ function CustomerChangeRequestForm({
             }
           />
           <div className="form-fields single">
-            <FormField label="変更理由">
+            <FormField label="備考" required={false}>
               <Textarea className="mt-2"
                 value={form.reason}
                 onChange={(event) =>
@@ -1318,11 +1297,11 @@ function CustomerChangeRequestForm({
               />
             </FormField>
           </div>
-          {pendingRequest && notice && <p className="mt-3 text-sm text-muted-foreground">受付済みの変更内容です。案内を確認して申請すると、この申請の確認記録を更新します。</p>}
+          {pendingRequest && notice && <p className="mt-3 text-sm text-muted-foreground">受付済みの変更申請を再確認します。</p>}
           <CustomerRequestSubmit error={submissionError} key={JSON.stringify(form)} notice={notice} disabled={!canSubmit || dateBlocked || !Number.isInteger(form.requestedPeople) || form.requestedPeople < 1 || form.requestedPeople > 999} isSubmitting={isSubmitting} onSubmit={onSubmit} onBack={onBack} dirty={JSON.stringify(form) !== initialForm.current}>
             {reservation && <CustomerRequestReservationSummary reservation={reservation} />}
             <h2 className="mt-4 font-semibold">変更希望内容</h2>
-            <ReviewFields rows={[["変更希望日", form.requestedDate], ["開始時間", form.requestedStartTime], ["人数", `${form.requestedPeople}名`], ["メニュー", menuSelectionLabel(form.requestedMenuItems)], ["変更理由", form.reason.trim()]]} />
+            <ReviewFields rows={[["変更希望日", form.requestedDate], ["開始時間", form.requestedStartTime], ["人数", `${form.requestedPeople}名`], ["メニュー", menuSelectionLabel(form.requestedMenuItems)], ["備考", form.reason.trim()]]} />
           </CustomerRequestSubmit>
         </div>
       )}
@@ -2054,17 +2033,10 @@ function CustomerPortal({
   };
 
   const sendCustomerPasswordReset = async (email: string) => {
-    if (accountSubmitting) return;
+    if (accountSubmitting) throw new Error("処理中です。完了後にもう一度お試しください。");
     setAccountSubmitting(true);
     try {
       await resetCustomerPassword(email);
-      notify("登録済みのメールアドレス宛てに再設定メールを送信します。迷惑メールフォルダもご確認ください。");
-    } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "パスワード再設定メールを送信できませんでした",
-      );
     } finally {
       setAccountSubmitting(false);
     }
@@ -2485,10 +2457,8 @@ function CustomerPortal({
                 <BookingSteps currentStep={step} />
                 {step === 1 && (
                   <div className="form-body narrow reservation-type-step">
-                    <p className="form-kicker">STEP 1</p>
-                    <h1>利用者区分を選択</h1>
-                    <fieldset className="reservation-type-options">
-                      <legend>利用者区分<FieldRequirement required /></legend>
+                    <h1 id="booking-category-heading" className="sr-only">利用者区分</h1>
+                    <fieldset aria-labelledby="booking-category-heading" className="reservation-type-options">
                       <button aria-pressed={(form.bookingType ?? "individual") === "individual"}
                         type="button"
                         className={
@@ -2553,10 +2523,8 @@ function CustomerPortal({
                 )}
                 {step === 2 && (
                   <div className="form-body narrow reservation-type-step">
-                    <p className="form-kicker">STEP 2</p>
-                    <h1>予約種別を選択</h1>
-                    <fieldset className="reservation-type-options">
-                      <legend>予約種別<FieldRequirement required /></legend>
+                    <h1 id="booking-type-heading" className="sr-only">予約種別</h1>
+                    <fieldset aria-labelledby="booking-type-heading" className="reservation-type-options">
                       <button aria-pressed={form.status === STATUS.confirmedRequested}
                         type="button"
                         className={
@@ -2607,7 +2575,6 @@ function CustomerPortal({
                 )}
                 {step === 3 && (
                   <div className="form-body narrow">
-                    <p className="form-kicker">STEP 3</p>
                     <h1>日時と人数</h1>
                     {policyError && <p role="alert" className="text-sm text-destructive">{policyError}</p>}
                     {!policy && !policyError && <p role="status" className="text-sm text-muted-foreground">受付期限を確認しています…</p>}
@@ -2642,7 +2609,6 @@ function CustomerPortal({
                 )}
                 {step === 4 && !customerUser && (
                   <div className="form-body narrow">
-                    <p className="form-kicker">STEP 4</p>
                     <p className="mb-4 text-sm">予約申請にはアカウントが必要です。ログインまたは新規登録して続けてください。</p>
                     <p className="mb-4 text-sm font-medium">{bookingFormDateTimeLabel({ ...form, endTime: bookingFormEndTime(form, menuCatalog) })}・{form.people}名・{menuSelectionLabel(form.menuItems)}</p>
                     <CustomerAccountAccessPanel
@@ -2676,7 +2642,6 @@ function CustomerPortal({
                 )}
                 {step === 4 && customerUser && !customerAccountLoading && !accountLoadError && isAccountProfileComplete(customerAccount) && (
                   <div className="form-body narrow">
-                    <p className="form-kicker">STEP 4</p>
                     <h1>お客様情報</h1>
                     <div className="customer-account-current mb-4"><span>ログイン中</span><strong>{customerUser?.email}</strong></div>
                     <div className="form-fields single">
@@ -2899,7 +2864,7 @@ function CustomerRequestLoginPanel({
   onAccountPasswordChange: (value: string) => void;
   onLogin: (email?: string, password?: string) => void;
   onSubmitAccount: (email?: string, password?: string, profile?: RegisterAuthFields) => void;
-  onResetPassword: (email: string) => void;
+  onResetPassword: (email: string) => Promise<void>;
 }) {
   return (
     <>

@@ -59,7 +59,6 @@ export function ReplyTemplateManagement({ getAdminToken }: { getAdminToken: () =
   return <>
     <ListPanel>
       <ListToolbar>
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground">回答本文に挿入する定型文を登録できます。挨拶・ご案内・結びなど、用途ごとに分けて登録してください。</p>
         <ResultCount count={templates.length} loading={loading} error={!!error} />
         <Button variant="outline" size="icon" aria-label="テンプレートを再読み込み" disabled={loading || opening} onClick={() => setReload(v => v + 1)}><RefreshCw className={loading ? "size-4 animate-spin" : "size-4"} /></Button>
         <Button disabled={loading || opening} onClick={() => void open()}><Plus className="size-4" />新規登録</Button>
@@ -67,7 +66,7 @@ export function ReplyTemplateManagement({ getAdminToken }: { getAdminToken: () =
       {success && <p role="status" className="px-5 pt-4 text-sm text-success">{success}</p>}
       {error && <p role="alert" className="p-5 text-sm text-destructive">{error}</p>}
       {opening && <p role="status" className="px-5 pt-4 text-sm text-muted-foreground">テンプレートを開いています…</p>}
-      {loading ? <p role="status" className="p-5 text-sm text-muted-foreground">読み込み中…</p> : !error && !templates.length ? <p className="p-8 text-center text-sm text-muted-foreground">テンプレートはまだありません。「新規登録」から追加してください。</p> : <div className="overflow-x-auto">
+      {loading ? <p role="status" className="p-5 text-sm text-muted-foreground">読み込み中…</p> : !error && !templates.length ? <p className="p-8 text-center text-sm text-muted-foreground">テンプレートはありません。</p> : <div className="overflow-x-auto">
         <table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-muted/30 text-xs text-muted-foreground"><tr><th className="px-5 py-3 font-medium">テンプレート名</th><th className="px-5 py-3 font-medium">状態</th><th className="px-5 py-3 font-medium">最終更新日時</th><th className="sticky right-0 bg-card px-5 py-3 font-medium">操作</th></tr></thead>
           <tbody>{templates.map(item => <tr key={item.id} className="cursor-pointer border-t border-border bg-card" onClick={() => { if (!window.getSelection()?.toString()) void open(item); }}><td className="max-w-80 break-words px-5 py-4 font-medium">{item.name}</td><td className="whitespace-nowrap px-5 py-4"><Badge variant={item.isActive ? "success" : "secondary"}>{item.isActive ? "有効" : "無効"}</Badge></td><td className="whitespace-nowrap px-5 py-4 text-xs text-muted-foreground">{inquiryDate(item.updatedAt)}</td><td className="sticky right-0 bg-card px-5 py-4"><div className="flex gap-2"><Button variant="outline" size="sm" disabled={opening} onClick={event => { event.stopPropagation(); void open(item); }} aria-label={`${item.name}を編集`}><Pencil className="size-4" />編集</Button><Button variant="outline" size="sm" disabled={opening} onClick={event => { event.stopPropagation(); void open(item, true); }} aria-label={`${item.name}を複製`}><Copy className="size-4" />複製</Button></div></td></tr>)}</tbody>
         </table>

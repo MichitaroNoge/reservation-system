@@ -2,7 +2,8 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { apiErrorResponse } from "@/lib/api-validation";
 import { readAdminScreen } from "@/lib/admin-screen";
-const query = z.object({ view: z.enum(['dashboard', 'reservations', 'reservationApprovals', 'cancellationApprovals', 'confirmedReservationRequests', 'reservationChangeRequests', 'confirmationContacts', 'masters', 'customers', 'stores', 'menus', 'emailTemplates', 'otherSettings', 'googleCalendarSettings', 'storeAssignments', 'bookingReminders', 'menuReminders', 'reservationCalendar', 'inquiries', 'inquiryReplyTemplates', 'reservationNotifications']), windowDays: z.coerce.number().int().min(1).max(365).default(7) }).strict();
+import { adminViews } from "@/lib/admin-read-model";
+const query = z.object({ view: z.enum(adminViews), windowDays: z.coerce.number().int().min(1).max(365).default(7) }).strict();
 export async function GET(request: Request) { try {
     await requireAdmin(request);
     const input = query.parse(readSearchParams(request));

@@ -1,5 +1,7 @@
 # ドキュメント
 
+プロジェクト管理・セッション引き継ぎ: [概要・参照先](management/PROJECT.md) / [タスク・進捗](management/TASKS.md) / [判断理由](management/DECISIONS.md)。
+
 機能追加時の参照入口: [標準仕様](standard-specification.md)、[UI標準](ui-design-system.md)。確定仕様と、未確定の検討事項を分けて記録しています。
 
 最新のデザイン統一: [全体の画面統一・検証記録](56-system-design-alignment-2026-10-25.md)。
